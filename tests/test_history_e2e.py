@@ -27,9 +27,9 @@ from pytest_homeassistant_custom_component.components.recorder.common import (
     async_wait_recording_done,
 )
 
-from custom_components.wican.api import LEGACY_CAPABILITIES, LogExportPage, MeatPiApiClient
-from custom_components.wican.const import CONF_HISTORY_SYNC, DOMAIN
-from custom_components.wican.history import HistorySync, async_sync_history
+from custom_components.wican_eb.api import LEGACY_CAPABILITIES, LogExportPage, MeatPiApiClient
+from custom_components.wican_eb.const import CONF_HISTORY_SYNC, DOMAIN
+from custom_components.wican_eb.history import HistorySync, async_sync_history
 from tests.device_sim import MeatPiDeviceSimulator
 
 NOW = time.time()
@@ -69,16 +69,16 @@ def auto_enable_custom_integrations(
 def mock_recorder_calls():
     """Mock the recorder touchpoints used by the sync."""
     with (
-        patch("custom_components.wican.history.get_instance") as instance,
+        patch("custom_components.wican_eb.history.get_instance") as instance,
         patch(
-            "custom_components.wican.history.statistics_during_period",
+            "custom_components.wican_eb.history.statistics_during_period",
             return_value={},
         ),
         patch(
-            "custom_components.wican.history.get_metadata", return_value={},
+            "custom_components.wican_eb.history.get_metadata", return_value={},
         ),
         patch(
-            "custom_components.wican.history.async_import_statistics",
+            "custom_components.wican_eb.history.async_import_statistics",
         ) as import_stats,
     ):
 
@@ -298,12 +298,12 @@ async def _recorder_entry(
     mock_config_entry.add_to_hass(hass)
     with (
         patch(
-            "custom_components.wican._async_register_webhook_on_device",
+            "custom_components.wican_eb._async_register_webhook_on_device",
             return_value=True,
         ),
         # The round-trip tests swap in a mocked API client below; keep the
         # setup-time capability probe off the network too.
-        patch("custom_components.wican.MeatPiApiClient") as client_cls,
+        patch("custom_components.wican_eb.MeatPiApiClient") as client_cls,
     ):
         client_cls.return_value = AsyncMock()
         client_cls.return_value.async_probe.return_value = LEGACY_CAPABILITIES
@@ -385,7 +385,7 @@ async def test_round_trip_reimport_is_idempotent(
     await async_wait_recording_done(hass)
 
     # Simulate a lost watermark (e.g. storage wiped) → same rows re-fetched.
-    from custom_components.wican.history import HistorySync
+    from custom_components.wican_eb.history import HistorySync
 
     await HistorySync(hass, entry)._async_save(0.0, None)
     second = await async_sync_history(hass, entry)

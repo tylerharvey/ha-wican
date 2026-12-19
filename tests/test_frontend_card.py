@@ -11,7 +11,7 @@ from homeassistant.setup import async_setup_component
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.wican.const import DATA_FRONTEND_REGISTERED, GPX_CARD_FILE
+from custom_components.wican_eb.const import DATA_FRONTEND_REGISTERED, GPX_CARD_FILE
 
 from tests.test_history import _entry_with_api
 
@@ -37,13 +37,13 @@ async def test_gpx_card_is_served_and_registered(
     await _entry_with_api(hass, mock_config_entry)
 
     assert hass.data.get(DATA_FRONTEND_REGISTERED) is True
-    card = Path(__file__).parent.parent / "custom_components" / "wican" / "www" / GPX_CARD_FILE
+    card = Path(__file__).parent.parent / "custom_components" / "wican_eb" / "www" / GPX_CARD_FILE
     assert card.is_file()
     text = card.read_text(encoding="utf-8")
-    assert 'const TAG = "wican-gpx-card"' in text
+    assert 'const TAG = "wican-eb-gpx-card"' in text
     assert "customElements.define(TAG, WicanGpxCard)" in text
     urls = hass.data[DATA_EXTRA_MODULE_URL].urls
-    assert any(u.startswith("/wican-static/" + GPX_CARD_FILE) for u in urls)
+    assert any(u.startswith("/wican_eb-static/" + GPX_CARD_FILE) for u in urls)
 
 
 @needs_frontend
@@ -57,11 +57,11 @@ async def test_gpx_card_is_served_as_javascript(
     assert await async_setup_component(hass, "frontend", {})
     await _entry_with_api(hass, mock_config_entry)
     client = await hass_client()
-    reply = await client.get("/wican-static/" + GPX_CARD_FILE)
+    reply = await client.get("/wican_eb-static/" + GPX_CARD_FILE)
     assert reply.status == 200
     assert reply.headers["Content-Type"].startswith("text/javascript")
-    assert "wican-gpx-card" in await reply.text()
-    other = await client.get("/wican-static/__init__.py")
+    assert "wican-eb-gpx-card" in await reply.text()
+    other = await client.get("/wican_eb-static/__init__.py")
     assert other.status == 404
 
 
@@ -84,10 +84,10 @@ async def test_gpx_card_registers_once(
     assert await async_setup_component(hass, "frontend", {})
     await _entry_with_api(hass, mock_config_entry)
     second = MockConfigEntry(
-        domain="wican",
+        domain="wican_eb",
         data=dict(mock_config_entry.data, host="10.0.0.9"),
         unique_id="second-device",
     )
     await _entry_with_api(hass, second)
-    urls = [u for u in hass.data[DATA_EXTRA_MODULE_URL].urls if "wican-gpx-card" in u]
+    urls = [u for u in hass.data[DATA_EXTRA_MODULE_URL].urls if "wican-eb-gpx-card" in u]
     assert len(urls) == 1

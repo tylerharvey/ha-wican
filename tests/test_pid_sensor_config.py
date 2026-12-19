@@ -14,7 +14,7 @@ from pytest_homeassistant_custom_component.common import (
     mock_restore_cache_with_extra_data,
 )
 
-from custom_components.wican.const import DOMAIN
+from custom_components.wican_eb.const import DOMAIN
 
 from tests.conftest import MockConfigEntry
 
@@ -50,7 +50,7 @@ async def test_pid_sensor_dynamic_creation_from_webhook(
     # Send webhook via dispatcher (simulates webhook handler)
     coordinator = mock_config_entry.runtime_data.coordinator
     coordinator.handle_webhook_data(webhook_data)
-    async_dispatcher_send(hass, "wican", "test_webhook_id", webhook_data)
+    async_dispatcher_send(hass, "wican_eb", "test_webhook_id", webhook_data)
     await hass.async_block_till_done()
     await coordinator.async_request_refresh()
     await hass.async_block_till_done()
@@ -99,7 +99,7 @@ async def test_pid_sensor_unit_normalization(
     
     coordinator = mock_config_entry.runtime_data.coordinator
     coordinator.handle_webhook_data(webhook_data)
-    async_dispatcher_send(hass, "wican", "test_webhook_id", webhook_data)
+    async_dispatcher_send(hass, "wican_eb", "test_webhook_id", webhook_data)
     await hass.async_block_till_done()
     await coordinator.async_request_refresh()
     await hass.async_block_till_done()
@@ -143,7 +143,7 @@ async def test_pid_sensor_device_class_normalization(
     
     coordinator = mock_config_entry.runtime_data.coordinator
     coordinator.handle_webhook_data(webhook_data)
-    async_dispatcher_send(hass, "wican", "test_webhook_id", webhook_data)
+    async_dispatcher_send(hass, "wican_eb", "test_webhook_id", webhook_data)
     await hass.async_block_till_done()
     await coordinator.async_request_refresh()
     await hass.async_block_till_done()
@@ -181,7 +181,7 @@ async def test_pid_sensor_config_persistence(
     
     coordinator = mock_config_entry.runtime_data.coordinator
     coordinator.handle_webhook_data(webhook_data)
-    async_dispatcher_send(hass, "wican", "test_webhook_id", webhook_data)
+    async_dispatcher_send(hass, "wican_eb", "test_webhook_id", webhook_data)
     await hass.async_block_till_done()
     await coordinator.async_request_refresh()
     await hass.async_block_till_done()
@@ -213,7 +213,7 @@ async def test_pid_sensor_update_existing(
     
     coordinator = mock_config_entry.runtime_data.coordinator
     coordinator.handle_webhook_data(webhook_data_1)
-    async_dispatcher_send(hass, "wican", "test_webhook_id", webhook_data_1)
+    async_dispatcher_send(hass, "wican_eb", "test_webhook_id", webhook_data_1)
     await hass.async_block_till_done()
     await coordinator.async_request_refresh()
     await hass.async_block_till_done()
@@ -227,7 +227,7 @@ async def test_pid_sensor_update_existing(
     }
     
     coordinator.handle_webhook_data(webhook_data_2)
-    async_dispatcher_send(hass, "wican", "test_webhook_id", webhook_data_2)
+    async_dispatcher_send(hass, "wican_eb", "test_webhook_id", webhook_data_2)
     await hass.async_block_till_done()
     await coordinator.async_request_refresh()
     await hass.async_block_till_done()
@@ -257,7 +257,7 @@ async def test_pid_sensor_multiple_webhooks(
     }
     coordinator = mock_config_entry.runtime_data.coordinator
     coordinator.handle_webhook_data(webhook_data_1)
-    async_dispatcher_send(hass, "wican", "test_webhook_id", webhook_data_1)
+    async_dispatcher_send(hass, "wican_eb", "test_webhook_id", webhook_data_1)
     await hass.async_block_till_done()
     await coordinator.async_request_refresh()
     await hass.async_block_till_done()
@@ -271,7 +271,7 @@ async def test_pid_sensor_multiple_webhooks(
         }
     }
     coordinator.handle_webhook_data(webhook_data_2)
-    async_dispatcher_send(hass, "wican", "test_webhook_id", webhook_data_2)
+    async_dispatcher_send(hass, "wican_eb", "test_webhook_id", webhook_data_2)
     await hass.async_block_till_done()
     await coordinator.async_request_refresh()
     await hass.async_block_till_done()
@@ -300,7 +300,7 @@ async def test_pid_sensor_no_config_section(
     
     coordinator = mock_config_entry.runtime_data.coordinator
     coordinator.handle_webhook_data(webhook_data)
-    async_dispatcher_send(hass, "wican", "test_webhook_id", webhook_data)
+    async_dispatcher_send(hass, "wican_eb", "test_webhook_id", webhook_data)
     await hass.async_block_till_done()
     await coordinator.async_request_refresh()
     await hass.async_block_till_done()
@@ -336,7 +336,7 @@ async def test_pid_sensor_partial_config(
     
     coordinator = mock_config_entry.runtime_data.coordinator
     coordinator.handle_webhook_data(webhook_data)
-    async_dispatcher_send(hass, "wican", "test_webhook_id", webhook_data)
+    async_dispatcher_send(hass, "wican_eb", "test_webhook_id", webhook_data)
     await hass.async_block_till_done()
     await coordinator.async_request_refresh()
     await hass.async_block_till_done()
@@ -373,7 +373,7 @@ async def test_pid_sensor_empty_pids_dict(
     # Should not crash
     coordinator = mock_config_entry.runtime_data.coordinator
     coordinator.handle_webhook_data(webhook_data)
-    async_dispatcher_send(hass, "wican", "test_webhook_id", webhook_data)
+    async_dispatcher_send(hass, "wican_eb", "test_webhook_id", webhook_data)
     await hass.async_block_till_done()
     await coordinator.async_request_refresh()
     await hass.async_block_till_done()
@@ -420,7 +420,7 @@ async def test_pid_sensor_real_world_data_format(
     # Send webhook
     coordinator = mock_config_entry.runtime_data.coordinator
     coordinator.handle_webhook_data(webhook_data)
-    async_dispatcher_send(hass, "wican", "test_webhook_id", webhook_data)
+    async_dispatcher_send(hass, "wican_eb", "test_webhook_id", webhook_data)
     await hass.async_block_till_done()
     await coordinator.async_request_refresh()
     await hass.async_block_till_done()
@@ -513,9 +513,9 @@ async def test_pid_sensor_invalid_unit_normalization(
     mock_config_entry.add_to_hass(hass)
 
     with patch(
-        "custom_components.wican.async_get_clientsession"
+        "custom_components.wican_eb.async_get_clientsession"
     ), patch(
-        "custom_components.wican.MeatPiDataUpdateCoordinator.async_config_entry_first_refresh"
+        "custom_components.wican_eb.MeatPiDataUpdateCoordinator.async_config_entry_first_refresh"
     ):
         assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
         await hass.async_block_till_done()
@@ -551,9 +551,9 @@ async def test_pid_sensor_device_class_normalization_rpm_speed_mismatch(
     mock_config_entry.add_to_hass(hass)
 
     with patch(
-        "custom_components.wican.async_get_clientsession"
+        "custom_components.wican_eb.async_get_clientsession"
     ), patch(
-        "custom_components.wican.MeatPiDataUpdateCoordinator.async_config_entry_first_refresh"
+        "custom_components.wican_eb.MeatPiDataUpdateCoordinator.async_config_entry_first_refresh"
     ):
         assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
         await hass.async_block_till_done()
@@ -586,9 +586,9 @@ async def test_pid_sensor_invalid_device_class_string(
     mock_config_entry.add_to_hass(hass)
 
     with patch(
-        "custom_components.wican.async_get_clientsession"
+        "custom_components.wican_eb.async_get_clientsession"
     ), patch(
-        "custom_components.wican.MeatPiDataUpdateCoordinator.async_config_entry_first_refresh"
+        "custom_components.wican_eb.MeatPiDataUpdateCoordinator.async_config_entry_first_refresh"
     ):
         assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
         await hass.async_block_till_done()
@@ -997,9 +997,9 @@ async def test_pid_sensor_invalid_device_class_unit_combo_filtered(
     mock_config_entry.add_to_hass(hass)
 
     with patch(
-        "custom_components.wican.async_get_clientsession"
+        "custom_components.wican_eb.async_get_clientsession"
     ), patch(
-        "custom_components.wican.MeatPiDataUpdateCoordinator.async_config_entry_first_refresh"
+        "custom_components.wican_eb.MeatPiDataUpdateCoordinator.async_config_entry_first_refresh"
     ):
         assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
         await hass.async_block_till_done()
@@ -1023,7 +1023,7 @@ async def test_pid_sensor_invalid_device_class_unit_combo_filtered(
 
 def test_pid_enabled_by_default_policy() -> None:
     """High-volume per-cell PID sensors default to disabled (entity-disabled-by-default)."""
-    from custom_components.wican.sensor import _pid_enabled_by_default
+    from custom_components.wican_eb.sensor import _pid_enabled_by_default
 
     # Regular sensors stay enabled.
     assert _pid_enabled_by_default("SPEED") is True
@@ -1052,7 +1052,7 @@ async def test_changed_pid_config_persists_without_new_pid(
 
     def push(data: dict) -> None:
         mock_config_entry.runtime_data.coordinator.handle_webhook_data(data)
-        async_dispatcher_send(hass, "wican", "test_webhook_id", data)
+        async_dispatcher_send(hass, "wican_eb", "test_webhook_id", data)
 
     # First push creates the PID with a (wrong) unit.
     push({
@@ -1171,7 +1171,7 @@ async def test_battery_class_reclassified_from_unit_in_sensor_config(
 
     coordinator = mock_config_entry.runtime_data.coordinator
     coordinator.handle_webhook_data(webhook_data)
-    async_dispatcher_send(hass, "wican", "test_webhook_id", webhook_data)
+    async_dispatcher_send(hass, "wican_eb", "test_webhook_id", webhook_data)
     await hass.async_block_till_done()
     await coordinator.async_request_refresh()
     await hass.async_block_till_done()
@@ -1216,7 +1216,7 @@ def test_pid_suggested_display_precision(
     expected_precision: int | None,
 ) -> None:
     """PID descriptions get sensible per-device-class display precision."""
-    from custom_components.wican.sensor import _build_pid_entity_description
+    from custom_components.wican_eb.sensor import _build_pid_entity_description
 
     desc = _build_pid_entity_description(pid_key, config)
     assert desc.suggested_display_precision == expected_precision

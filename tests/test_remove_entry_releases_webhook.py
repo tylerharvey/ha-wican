@@ -18,8 +18,8 @@ from typing import TYPE_CHECKING, Any
 from homeassistant.const import CONF_WEBHOOK_ID
 import pytest
 
-from custom_components.wican import _async_release_device_webhook
-from custom_components.wican.const import DOMAIN
+from custom_components.wican_eb import _async_release_device_webhook
+from custom_components.wican_eb.const import DOMAIN
 from tests.conftest import MockConfigEntry
 from tests.device_sim import MeatPiDeviceSimulator
 
@@ -32,7 +32,7 @@ pytestmark = [
 ]
 
 CLEAR = ("DELETE", "/api/webhook")
-LOGGER = "custom_components.wican"
+LOGGER = "custom_components.wican_eb"
 
 
 async def _device(

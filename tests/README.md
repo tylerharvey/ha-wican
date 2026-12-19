@@ -113,7 +113,7 @@ pytest
 
 ### Run with coverage report
 ```bash
-pytest --cov=custom_components.wican --cov-report=html
+pytest --cov=custom_components.wican_eb --cov-report=html
 ```
 
 This generates an HTML coverage report in `htmlcov/index.html`.

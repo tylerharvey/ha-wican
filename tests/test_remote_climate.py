@@ -22,8 +22,8 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 import voluptuous as vol
 from yarl import URL
 
-from custom_components.wican.config_flow import _valid_remote_pin
-from custom_components.wican.const import (
+from custom_components.wican_eb.config_flow import _valid_remote_pin
+from custom_components.wican_eb.const import (
     CONF_POST_INTERVAL,
     CONF_REMOTE_PIN,
     DOMAIN,
@@ -38,8 +38,8 @@ from custom_components.wican.const import (
     SERVICE_REMOTE_UNLOCK,
     STATUS_POLL_ALLOWED_KEYS,
 )
-from custom_components.wican.coordinator import MeatPiDataUpdateCoordinator
-from custom_components.wican.remote_climate import (
+from custom_components.wican_eb.coordinator import MeatPiDataUpdateCoordinator
+from custom_components.wican_eb.remote_climate import (
     climate_options_mask,
     remote_command_params,
 )

@@ -14,9 +14,9 @@ from typing import TYPE_CHECKING, Any
 
 import pytest
 
-from custom_components.wican.const import MAX_DYNAMIC_PID_SENSORS
-from custom_components.wican.pid_config import PidConfigTables
-from custom_components.wican.sensor import (
+from custom_components.wican_eb.const import MAX_DYNAMIC_PID_SENSORS
+from custom_components.wican_eb.pid_config import PidConfigTables
+from custom_components.wican_eb.sensor import (
     DYNAMIC_PID_SENSORS,
     _build_pid_entity_description,
 )

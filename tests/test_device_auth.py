@@ -32,20 +32,20 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 import pytest
 
-from custom_components.wican import (
+from custom_components.wican_eb import (
     _async_register_webhook_on_device,
     _async_request_capability_probe,
     _async_revoke_device_token,
     _probe_refused,
 )
-from custom_components.wican.api import LEGACY_CAPABILITIES, MeatPiApiClient
-from custom_components.wican.config_flow import _async_device_wants_password
-from custom_components.wican.const import DOMAIN, SERVICE_SAVE_GPX
-from custom_components.wican.diagnostics import async_get_config_entry_diagnostics
-from custom_components.wican.exceptions import MeatPiApiAuthError, MeatPiApiError
-from custom_components.wican.helpers import async_device_token_name
-from custom_components.wican.history import async_sync_history
-from custom_components.wican.update import MeatPiUpdateEntity
+from custom_components.wican_eb.api import LEGACY_CAPABILITIES, MeatPiApiClient
+from custom_components.wican_eb.config_flow import _async_device_wants_password
+from custom_components.wican_eb.const import DOMAIN, SERVICE_SAVE_GPX
+from custom_components.wican_eb.diagnostics import async_get_config_entry_diagnostics
+from custom_components.wican_eb.exceptions import MeatPiApiAuthError, MeatPiApiError
+from custom_components.wican_eb.helpers import async_device_token_name
+from custom_components.wican_eb.history import async_sync_history
+from custom_components.wican_eb.update import MeatPiUpdateEntity
 from tests.conftest import MockConfigEntry
 from tests.device_sim import MeatPiDeviceSimulator, SimulatedDeviceApi
 
@@ -687,7 +687,7 @@ async def test_token_return_gives_up_on_a_device_that_hangs(
     async def _hang(self: MeatPiApiClient, name: str) -> None:
         await asyncio.sleep(30)
 
-    monkeypatch.setattr("custom_components.wican.WEBHOOK_RELEASE_TIMEOUT", 0.01)
+    monkeypatch.setattr("custom_components.wican_eb.WEBHOOK_RELEASE_TIMEOUT", 0.01)
     with patch.object(MeatPiApiClient, "async_revoke_token", _hang):
         assert await _async_revoke_device_token(hass, entry) is False
 
@@ -817,7 +817,7 @@ async def test_user_flow_adds_an_open_or_a_silent_device_as_before(
     )
 
     with patch(
-        "custom_components.wican._async_register_webhook_on_device", return_value=True,
+        "custom_components.wican_eb._async_register_webhook_on_device", return_value=True,
     ):
         created = await hass.config_entries.flow.async_configure(
             result["flow_id"], {"mdns": sim.hostname, "host": sim.ip},

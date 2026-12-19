@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.wican.const import MANUFACTURER
-from custom_components.wican.devices import (
+from custom_components.wican_eb.const import MANUFACTURER
+from custom_components.wican_eb.devices import (
     DEVICE_PROFILES,
     DEVICE_TYPE_ESPNETLINK,
     DEVICE_TYPE_GENERIC,

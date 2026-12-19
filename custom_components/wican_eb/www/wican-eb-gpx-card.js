@@ -1,14 +1,14 @@
 /* WiCAN GPS track card (2026-11-06)
  *
  * Shows the track a WiCAN recorded on its SD card on Home Assistant's own
- * map element. The track comes from the integration's `wican.save_gpx`
- * service (the device's GET /api/logger/gpx, saved under www/wican) or
+ * map element. The track comes from the integration's `wican_eb.save_gpx`
+ * service (the device's GET /api/logger/gpx, saved under www/wican_eb) or
  * from a GPX file already under /local/.
  *
- *   type: custom:wican-gpx-card
+ *   type: custom:wican-eb-gpx-card
  *   device_id: <the WiCAN device>      the device whose track to show
  *   hours: 24                          how far back (1..720), with device_id
- *   url: /local/wican/<file>.gpx       a saved file instead of device_id
+ *   url: /local/wican_eb/<file>.gpx       a saved file instead of device_id
  *   title: GPS track                   the card's header (empty hides it)
  *   height: 320                        the map's height in px
  *   color: "#1e88e5"                   the track's colour
@@ -17,7 +17,7 @@
  * resource, so the card is available without a manual resource entry.
  */
 (() => {
-  const TAG = "wican-gpx-card";
+  const TAG = "wican-eb-gpx-card";
   if (customElements.get(TAG)) {
     return;
   }
@@ -192,7 +192,7 @@
         return this._config.url;
       }
       const result = await this._hass.callService(
-        "wican",
+        "wican_eb",
         "save_gpx",
         { device_id: this._config.device_id, hours: this._config.hours },
         undefined,

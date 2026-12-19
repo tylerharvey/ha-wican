@@ -12,15 +12,15 @@ from homeassistant.util import dt as dt_util
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.wican.api import LogExportPage, MeatPiApiClient
-from custom_components.wican.const import (
+from custom_components.wican_eb.api import LogExportPage, MeatPiApiClient
+from custom_components.wican_eb.const import (
     CONF_HISTORY_PREFER_LIVE,
     DOMAIN,
     HISTORY_MAX_FILES_PER_SYNC,
     HISTORY_MAX_PIDS_PER_SYNC,
 )
-from custom_components.wican.exceptions import MeatPiApiError
-from custom_components.wican.history import (
+from custom_components.wican_eb.exceptions import MeatPiApiError
+from custom_components.wican_eb.history import (
     HistorySync,
     HistorySyncResult,
     aggregate_rows,
@@ -190,7 +190,7 @@ def test_aggregate_row_cap_discards_partial_trailing_hour() -> None:
     result = HistorySyncResult()
     rows = [{"ts": H1 + i, "name": "SOC", "value": 1} for i in range(3)]
     rows += [{"ts": H2 + i, "name": "SOC", "value": 1} for i in range(3)]
-    with patch("custom_components.wican.history.HISTORY_MAX_ROWS_PER_SYNC", 4):
+    with patch("custom_components.wican_eb.history.HISTORY_MAX_ROWS_PER_SYNC", 4):
         buckets = aggregate_rows(rows, since=0, now_ts=NOW, result=result)
     assert buckets["SOC"][H1].count == 3
     assert H2 not in buckets["SOC"]
@@ -250,16 +250,16 @@ def test_select_log_files_defers_beyond_cap() -> None:
 def mock_recorder_calls():
     """Mock the recorder touchpoints used by the sync."""
     with (
-        patch("custom_components.wican.history.get_instance") as instance,
+        patch("custom_components.wican_eb.history.get_instance") as instance,
         patch(
-            "custom_components.wican.history.statistics_during_period",
+            "custom_components.wican_eb.history.statistics_during_period",
             return_value={},
         ) as during,
         patch(
-            "custom_components.wican.history.get_metadata", return_value={},
+            "custom_components.wican_eb.history.get_metadata", return_value={},
         ) as metadata,
         patch(
-            "custom_components.wican.history.async_import_statistics",
+            "custom_components.wican_eb.history.async_import_statistics",
         ) as import_stats,
     ):
 
@@ -285,7 +285,7 @@ async def _entry_with_api(
     """Set up the integration, register PID entities, attach a mock API."""
     mock_config_entry.add_to_hass(hass)
     with patch(
-        "custom_components.wican._async_register_webhook_on_device",
+        "custom_components.wican_eb._async_register_webhook_on_device",
         return_value=True,
     ):
         await hass.config_entries.async_setup(mock_config_entry.entry_id)
@@ -567,7 +567,7 @@ async def test_sync_row_cap_partial_hour_recovers_next_run(
     rows += [{"ts": H2 + 10 * i, "name": "SOC", "value": i} for i in range(3)]
     entry.runtime_data.api.async_export_log_rows = _export_rows(rows)
 
-    with patch("custom_components.wican.history.HISTORY_MAX_ROWS_PER_SYNC", 4):
+    with patch("custom_components.wican_eb.history.HISTORY_MAX_ROWS_PER_SYNC", 4):
         result = await async_sync_history(hass, entry)
 
     # Only the complete hour H1 imported; watermark parked at H2.

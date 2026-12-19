@@ -2974,8 +2974,8 @@ async def _async_register_frontend(hass: HomeAssistant) -> None:
     """Serve the GPS track card and register it as a frontend resource.
 
     Once per Home Assistant run: the file under ``www/`` is served at
-    ``/wican-static/wican-gpx-card.js`` and loaded by every frontend, so
-    ``type: custom:wican-gpx-card`` works without a resource entry. The
+    ``/wican_eb-static/wican-eb-gpx-card.js`` and loaded by every frontend, so
+    ``type: custom:wican-eb-gpx-card`` works without a resource entry. The
     version in the query string defeats a stale browser cache after an
     update.
     """

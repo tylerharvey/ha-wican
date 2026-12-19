@@ -17,13 +17,13 @@ from homeassistant import config_entries
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
-from custom_components.wican.const import DOMAIN
+from custom_components.wican_eb.const import DOMAIN
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
 
 TRANSLATIONS = (
-    Path(__file__).parent.parent / "custom_components" / "wican" / "translations" / "en.json"
+    Path(__file__).parent.parent / "custom_components" / "wican_eb" / "translations" / "en.json"
 )
 
 

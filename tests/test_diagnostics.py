@@ -10,7 +10,7 @@ import pytest
 from homeassistant.const import CONF_WEBHOOK_ID
 from homeassistant.core import HomeAssistant
 
-from custom_components.wican.diagnostics import async_get_config_entry_diagnostics
+from custom_components.wican_eb.diagnostics import async_get_config_entry_diagnostics
 
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -170,12 +170,12 @@ async def test_diagnostics_scoped_to_the_entry(
 
     # A sibling entity from ANOTHER (unloaded) WiCAN entry with a
     # matching name prefix must not leak into this entry's dump.
-    other = MockConfigEntry(domain="wican", title="WiCAN Other")
+    other = MockConfigEntry(domain="wican_eb", title="WiCAN Other")
     other.add_to_hass(hass)
     registry = er.async_get(hass)
     registry.async_get_or_create(
         "sensor",
-        "wican",
+        "wican_eb",
         "other_batt",
         suggested_object_id="wican_other_batt_voltage",
         config_entry=other,

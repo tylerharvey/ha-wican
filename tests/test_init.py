@@ -13,11 +13,11 @@ from homeassistant.const import CONF_WEBHOOK_ID
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.network import NoURLAvailableError
 
-from custom_components.wican import (
+from custom_components.wican_eb import (
     _async_register_webhook_on_device,
     _device_tls_support,
 )
-from custom_components.wican.const import DOMAIN
+from custom_components.wican_eb.const import DOMAIN
 
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -31,7 +31,7 @@ async def test_setup_entry_success(
     mock_config_entry.add_to_hass(hass)
 
     with patch(
-        "custom_components.wican._async_register_webhook_on_device",
+        "custom_components.wican_eb._async_register_webhook_on_device",
         return_value=True,
     ):
         assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
@@ -51,7 +51,7 @@ async def test_setup_entry_webhook_registration_fails(
     mock_config_entry.add_to_hass(hass)
 
     with patch(
-        "custom_components.wican._async_register_webhook_on_device",
+        "custom_components.wican_eb._async_register_webhook_on_device",
         return_value=False,
     ):
         assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
@@ -148,7 +148,7 @@ async def test_late_learned_hw_version_retargets_release_stream(
 
     client = await hass_client()
     with patch(
-        "custom_components.wican.github_releases.GitHubReleasesCoordinator"
+        "custom_components.wican_eb.github_releases.GitHubReleasesCoordinator"
         ".async_request_refresh",
         new_callable=AsyncMock,
     ) as mock_refresh:
@@ -234,7 +234,7 @@ async def test_webhook_registration_no_url_available(
     config_entry.add_to_hass(hass)
 
     with patch(
-        "custom_components.wican._async_register_webhook_on_device",
+        "custom_components.wican_eb._async_register_webhook_on_device",
         return_value=True,
     ):
         assert await hass.config_entries.async_setup(config_entry.entry_id)
@@ -252,11 +252,11 @@ async def test_webhook_registration_no_url_available(
 
     with (
         patch(
-            "custom_components.wican.helpers.get_url",
+            "custom_components.wican_eb.helpers.get_url",
             side_effect=NoURLAvailableError,
         ),
         patch(
-            "custom_components.wican.async_get_clientsession",
+            "custom_components.wican_eb.async_get_clientsession",
             return_value=session,
         ),
     ):
@@ -290,7 +290,7 @@ async def test_webhook_registration_non_pro_uses_single_local_http_url(
     config_entry.add_to_hass(hass)
 
     with patch(
-        "custom_components.wican._async_register_webhook_on_device",
+        "custom_components.wican_eb._async_register_webhook_on_device",
         return_value=True,
     ):
         assert await hass.config_entries.async_setup(config_entry.entry_id)
@@ -304,11 +304,11 @@ async def test_webhook_registration_non_pro_uses_single_local_http_url(
 
     with (
         patch(
-            "custom_components.wican.helpers.get_url",
+            "custom_components.wican_eb.helpers.get_url",
             return_value="http://192.168.1.10:8123",
         ),
         patch(
-            "custom_components.wican.async_get_clientsession",
+            "custom_components.wican_eb.async_get_clientsession",
             return_value=session,
         ),
     ):
@@ -342,7 +342,7 @@ async def test_webhook_registration_pro_uses_local_and_external_urls(
     config_entry.add_to_hass(hass)
 
     with patch(
-        "custom_components.wican._async_register_webhook_on_device",
+        "custom_components.wican_eb._async_register_webhook_on_device",
         return_value=True,
     ):
         assert await hass.config_entries.async_setup(config_entry.entry_id)
@@ -356,14 +356,14 @@ async def test_webhook_registration_pro_uses_local_and_external_urls(
 
     with (
         patch(
-            "custom_components.wican.helpers.get_url",
+            "custom_components.wican_eb.helpers.get_url",
             side_effect=[
                 "http://192.168.1.10:8123",
                 "https://example.ui.nabu.casa",
             ],
         ),
         patch(
-            "custom_components.wican.async_get_clientsession",
+            "custom_components.wican_eb.async_get_clientsession",
             return_value=session,
         ),
     ):
@@ -401,7 +401,7 @@ async def test_webhook_registration_pro_pre_449_uses_single_local_url(
     config_entry.add_to_hass(hass)
 
     with patch(
-        "custom_components.wican._async_register_webhook_on_device",
+        "custom_components.wican_eb._async_register_webhook_on_device",
         return_value=True,
     ):
         assert await hass.config_entries.async_setup(config_entry.entry_id)
@@ -415,11 +415,11 @@ async def test_webhook_registration_pro_pre_449_uses_single_local_url(
 
     with (
         patch(
-            "custom_components.wican.helpers.get_url",
+            "custom_components.wican_eb.helpers.get_url",
             return_value="http://192.168.1.10:8123",
         ),
         patch(
-            "custom_components.wican.async_get_clientsession",
+            "custom_components.wican_eb.async_get_clientsession",
             return_value=session,
         ),
     ):
@@ -456,7 +456,7 @@ async def test_webhook_registration_https_local_url_on_a_plain_server(
     config_entry.add_to_hass(hass)
 
     with patch(
-        "custom_components.wican._async_register_webhook_on_device",
+        "custom_components.wican_eb._async_register_webhook_on_device",
         return_value=True,
     ):
         assert await hass.config_entries.async_setup(config_entry.entry_id)
@@ -472,11 +472,11 @@ async def test_webhook_registration_https_local_url_on_a_plain_server(
 
     with (
         patch(
-            "custom_components.wican.helpers.get_url",
+            "custom_components.wican_eb.helpers.get_url",
             return_value="https://internal.example.com",
         ),
         patch(
-            "custom_components.wican.async_get_clientsession",
+            "custom_components.wican_eb.async_get_clientsession",
             return_value=session,
         ),
     ):
@@ -511,7 +511,7 @@ async def _loaded_entry(hass: HomeAssistant, hw_version: str | None) -> MockConf
     config_entry = MockConfigEntry(domain=DOMAIN, title="WiCAN Device", data=data)
     config_entry.add_to_hass(hass)
     with patch(
-        "custom_components.wican._async_register_webhook_on_device",
+        "custom_components.wican_eb._async_register_webhook_on_device",
         return_value=True,
     ):
         assert await hass.config_entries.async_setup(config_entry.entry_id)
@@ -551,7 +551,7 @@ async def test_webhook_registration_server_with_ssl_registers_https(
     session = _device_session()
 
     with patch(
-        "custom_components.wican.async_get_clientsession",
+        "custom_components.wican_eb.async_get_clientsession",
         return_value=session,
     ):
         assert await _async_register_webhook_on_device(hass, entry) is True
@@ -583,7 +583,7 @@ async def test_webhook_registration_server_with_ssl_device_without_tls(
     session = _device_session()
 
     with patch(
-        "custom_components.wican.async_get_clientsession",
+        "custom_components.wican_eb.async_get_clientsession",
         return_value=session,
     ):
         assert await _async_register_webhook_on_device(hass, entry) is False
@@ -651,7 +651,7 @@ def test_device_tls_support() -> None:
 
 def test_parse_version_variants() -> None:
     """_parse_version handles empty, non-numeric, and normal versions."""
-    from custom_components.wican import _parse_version
+    from custom_components.wican_eb import _parse_version
 
     assert _parse_version(None) is None
     assert _parse_version("") is None
@@ -661,7 +661,7 @@ def test_parse_version_variants() -> None:
 
 def test_is_version_at_least() -> None:
     """_is_version_at_least compares padded version tuples."""
-    from custom_components.wican import _is_version_at_least
+    from custom_components.wican_eb import _is_version_at_least
 
     assert _is_version_at_least(None, (4, 49)) is False
     assert _is_version_at_least("v4.49", (4, 49)) is True
@@ -675,7 +675,7 @@ def test_supports_dual_webhook_urls() -> None:
     Contract v2: WiCAN OBD and USB have no TLS stack and can never take
     an https URL — they always get a single plain-http local webhook.
     """
-    from custom_components.wican import _supports_dual_webhook_urls
+    from custom_components.wican_eb import _supports_dual_webhook_urls
 
     non_pro = MockConfigEntry(domain=DOMAIN, data={"hw_version": "v3.1"})
     assert _supports_dual_webhook_urls(non_pro) is False
@@ -699,11 +699,11 @@ async def test_setup_updates_params_from_github(
 
     with (
         patch(
-            "custom_components.wican.async_update_params_from_github",
+            "custom_components.wican_eb.async_update_params_from_github",
             AsyncMock(return_value=True),
         ),
         patch(
-            "custom_components.wican._async_register_webhook_on_device",
+            "custom_components.wican_eb._async_register_webhook_on_device",
             return_value=True,
         ),
     ):
@@ -723,11 +723,11 @@ async def test_setup_params_update_failure_is_non_fatal(
 
     with (
         patch(
-            "custom_components.wican.async_update_params_from_github",
+            "custom_components.wican_eb.async_update_params_from_github",
             AsyncMock(side_effect=RuntimeError("boom")),
         ),
         patch(
-            "custom_components.wican._async_register_webhook_on_device",
+            "custom_components.wican_eb._async_register_webhook_on_device",
             return_value=True,
         ),
     ):
@@ -776,7 +776,7 @@ async def test_non_wican_products_exempt_from_firmware_minimum(
     )
     entry.add_to_hass(hass)
     with patch(
-        "custom_components.wican._async_register_webhook_on_device",
+        "custom_components.wican_eb._async_register_webhook_on_device",
         return_value=True,
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
@@ -811,7 +811,7 @@ async def test_retired_entities_removed_on_setup(
     )
 
     with patch(
-        "custom_components.wican._async_register_webhook_on_device",
+        "custom_components.wican_eb._async_register_webhook_on_device",
         return_value=True,
     ):
         assert await hass.config_entries.async_setup(mock_config_entry.entry_id)

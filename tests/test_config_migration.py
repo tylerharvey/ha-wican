@@ -14,13 +14,13 @@ from homeassistant.const import CONF_WEBHOOK_ID
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.wican.const import (
+from custom_components.wican_eb.const import (
     CONF_DEVICE_TYPE,
     CONF_HELD_BY_EARLIER_RELEASE,
     CONF_HELD_WEBHOOK_REV,
     DOMAIN,
 )
-from custom_components.wican.devices import (
+from custom_components.wican_eb.devices import (
     DEVICE_TYPE_WICAN,
     DEVICE_TYPE_WICAN_PRO,
 )
@@ -49,7 +49,7 @@ def _legacy_entry(**data_overrides: object) -> MockConfigEntry:
 async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     entry.add_to_hass(hass)
     with patch(
-        "custom_components.wican._async_register_webhook_on_device",
+        "custom_components.wican_eb._async_register_webhook_on_device",
         return_value=True,
     ):
         await hass.config_entries.async_setup(entry.entry_id)

@@ -14,7 +14,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 import pytest
 
-from custom_components.wican import _validated_vpn_ip
+from custom_components.wican_eb import _validated_vpn_ip
 from tests.device_sim import MeatPiDeviceSimulator
 
 VPN_IP = "100.98.7.6"  # Tailscale-style CGNAT address

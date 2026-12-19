@@ -33,8 +33,8 @@ rules:
   docs-actions:
     status: done
     comment: >
-      README: wican.save_gpx under "The GPS track (GPX)", wican.sleep and
-      wican.keep_awake under "Sleep: keep the device awake, put it to
+      README: wican_eb.save_gpx under "The GPS track (GPX)", wican_eb.sleep and
+      wican_eb.keep_awake under "Sleep: keep the device awake, put it to
       sleep", each with its fields and what the device may refuse.
   docs-conditions:
     status: exempt

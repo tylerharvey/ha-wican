@@ -1,10 +1,8 @@
 """Constants for the MeatPi integration."""
 
-# The Home Assistant domain is a permanent identifier: every existing config
-# entry, entity-registry row, and device identifier is keyed by it, so it
-# stays "wican" even though the integration is branded MeatPi (see
-# notes/MEATPI_INTEGRATION_PLAN.md, decision D1).
-DOMAIN = "wican"
+# This fork uses its own Home Assistant domain so it can be installed
+# alongside the upstream MeatPi integration.
+DOMAIN = "wican_eb"
 
 MANUFACTURER = "MeatPi"
 
@@ -247,24 +245,24 @@ CATALOG_MAX_RECORDER_SCHEMAS = 64
 
 # The GPS track (2026-11-06): the device serves the recorded fix as a GPX
 # document (GET /api/logger/gpx); the save_gpx service writes it under
-# <config>/www/wican/ so it can be fetched as /local/wican/<file>.
+# <config>/www/wican_eb/ so it can be fetched as /local/wican_eb/<file>.
 LOGGER_GPX_PATH = "/api/logger/gpx"
 # the device's clock journal (firmware issue #984): every set or step of its
 # clock with the log files that were open; rows written before a step carry
 # the old clock and are re-based with it (bounded on the device to ~96 KB)
 CLOCK_JOURNAL_PATH = "/sd/logs/clock.jsonl"
 # the GPS track card (a Lovelace custom card shipped with the integration,
-# served from custom_components/wican/www and registered as a frontend
+# served from custom_components/wican_eb/www and registered as a frontend
 # resource at setup, so no manual resource entry is needed)
-FRONTEND_STATIC_URL = "/wican-static"
-GPX_CARD_FILE = "wican-gpx-card.js"
-DATA_FRONTEND_REGISTERED = "wican_frontend_registered"
+FRONTEND_STATIC_URL = "/wican_eb-static"
+GPX_CARD_FILE = "wican-eb-gpx-card.js"
+DATA_FRONTEND_REGISTERED = "wican_eb_frontend_registered"
 CLOCK_JOURNAL_MAX_BYTES = 256 * 1024
 CLOCK_JOURNAL_BOOT_SLACK_MS = 5000
 GPX_PAGE_BYTES = 4 * 1024 * 1024
 GPX_PAGE_POINTS = 4000
 GPX_MAX_PAGES = 10
-GPX_DIR = "wican"
+GPX_DIR = "wican_eb"
 SERVICE_SAVE_GPX = "save_gpx"
 ATTR_HOURS = "hours"
 DEFAULT_GPX_HOURS = 24

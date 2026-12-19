@@ -9,7 +9,7 @@ from aiohttp import ClientError, ClientResponseError
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import UpdateFailed
 
-from custom_components.wican.github_releases import (
+from custom_components.wican_eb.github_releases import (
     GitHubReleasesCoordinator,
     hardware_stream,
     release_stream,
@@ -107,7 +107,7 @@ async def test_fetch_latest_stable_release(
     coordinator = GitHubReleasesCoordinator(hass)
 
     with patch(
-        "custom_components.wican.github_releases.async_get_clientsession"
+        "custom_components.wican_eb.github_releases.async_get_clientsession"
     ) as mock_session:
         # Mock GitHub API response
         mock_response = AsyncMock()
@@ -132,7 +132,7 @@ async def test_fetch_filters_prereleases(
     coordinator = GitHubReleasesCoordinator(hass)
 
     with patch(
-        "custom_components.wican.github_releases.async_get_clientsession"
+        "custom_components.wican_eb.github_releases.async_get_clientsession"
     ) as mock_session:
         # Mock GitHub API response
         mock_response = AsyncMock()
@@ -162,7 +162,7 @@ async def test_fetch_no_stable_releases(hass: HomeAssistant) -> None:
     ]
 
     with patch(
-        "custom_components.wican.github_releases.async_get_clientsession"
+        "custom_components.wican_eb.github_releases.async_get_clientsession"
     ) as mock_session:
         # Mock GitHub API response with only prereleases
         mock_response = AsyncMock()
@@ -183,7 +183,7 @@ async def test_fetch_github_api_timeout(hass: HomeAssistant) -> None:
     coordinator = GitHubReleasesCoordinator(hass)
 
     with patch(
-        "custom_components.wican.github_releases.async_get_clientsession"
+        "custom_components.wican_eb.github_releases.async_get_clientsession"
     ) as mock_session:
         # Mock timeout
         mock_session.return_value.get.side_effect = TimeoutError("Request timed out")
@@ -200,7 +200,7 @@ async def test_fetch_github_api_client_error(hass: HomeAssistant) -> None:
     coordinator = GitHubReleasesCoordinator(hass)
 
     with patch(
-        "custom_components.wican.github_releases.async_get_clientsession"
+        "custom_components.wican_eb.github_releases.async_get_clientsession"
     ) as mock_session:
         # Mock client error
         mock_get = AsyncMock(side_effect=ClientError("Network error"))
@@ -218,7 +218,7 @@ async def test_fetch_github_api_invalid_json(hass: HomeAssistant) -> None:
     coordinator = GitHubReleasesCoordinator(hass)
 
     with patch(
-        "custom_components.wican.github_releases.async_get_clientsession"
+        "custom_components.wican_eb.github_releases.async_get_clientsession"
     ) as mock_session:
         # Mock invalid JSON response
         mock_response = AsyncMock()
@@ -240,7 +240,7 @@ async def test_fetch_github_api_rate_limit(hass: HomeAssistant) -> None:
     coordinator = GitHubReleasesCoordinator(hass)
 
     with patch(
-        "custom_components.wican.github_releases.async_get_clientsession"
+        "custom_components.wican_eb.github_releases.async_get_clientsession"
     ) as mock_session:
         # Mock rate limit (403 Forbidden)
         mock_response = AsyncMock()
@@ -265,7 +265,7 @@ async def test_fetch_github_api_404(hass: HomeAssistant) -> None:
     coordinator = GitHubReleasesCoordinator(hass)
 
     with patch(
-        "custom_components.wican.github_releases.async_get_clientsession"
+        "custom_components.wican_eb.github_releases.async_get_clientsession"
     ) as mock_session:
         # Mock 404 Not Found
         mock_response = AsyncMock()
@@ -290,7 +290,7 @@ async def test_github_api_url_format(hass: HomeAssistant) -> None:
     coordinator = GitHubReleasesCoordinator(hass)
 
     with patch(
-        "custom_components.wican.github_releases.async_get_clientsession"
+        "custom_components.wican_eb.github_releases.async_get_clientsession"
     ) as mock_session:
         # Mock GitHub API response
         mock_response = AsyncMock()
@@ -328,7 +328,7 @@ async def test_coordinator_caches_data(
     coordinator = GitHubReleasesCoordinator(hass)
 
     with patch(
-        "custom_components.wican.github_releases.async_get_clientsession"
+        "custom_components.wican_eb.github_releases.async_get_clientsession"
     ) as mock_session:
         # Mock GitHub API response
         mock_response = AsyncMock()
@@ -357,7 +357,7 @@ async def test_release_data_structure(
     coordinator = GitHubReleasesCoordinator(hass)
 
     with patch(
-        "custom_components.wican.github_releases.async_get_clientsession"
+        "custom_components.wican_eb.github_releases.async_get_clientsession"
     ) as mock_session:
         # Mock GitHub API response
         mock_response = AsyncMock()
@@ -382,7 +382,7 @@ async def test_empty_releases_list(hass: HomeAssistant) -> None:
     coordinator = GitHubReleasesCoordinator(hass)
 
     with patch(
-        "custom_components.wican.github_releases.async_get_clientsession"
+        "custom_components.wican_eb.github_releases.async_get_clientsession"
     ) as mock_session:
         # Mock GitHub API response with empty list
         mock_response = AsyncMock()
@@ -405,7 +405,7 @@ async def test_fetch_pro_releases_only(
     coordinator = GitHubReleasesCoordinator(hass, stream="pro")
 
     with patch(
-        "custom_components.wican.github_releases.async_get_clientsession"
+        "custom_components.wican_eb.github_releases.async_get_clientsession"
     ) as mock_session:
         # Mock GitHub API response with mixed releases
         mock_response = AsyncMock()
@@ -430,7 +430,7 @@ async def test_fetch_standard_releases_only(
     coordinator = GitHubReleasesCoordinator(hass, stream="obd")
 
     with patch(
-        "custom_components.wican.github_releases.async_get_clientsession"
+        "custom_components.wican_eb.github_releases.async_get_clientsession"
     ) as mock_session:
         # Mock GitHub API response with mixed releases
         mock_response = AsyncMock()
@@ -462,7 +462,7 @@ async def test_fetch_no_matching_device_type(hass: HomeAssistant) -> None:
     ]
 
     with patch(
-        "custom_components.wican.github_releases.async_get_clientsession"
+        "custom_components.wican_eb.github_releases.async_get_clientsession"
     ) as mock_session:
         # Mock GitHub API response with standard releases only
         mock_response = AsyncMock()
@@ -497,7 +497,7 @@ async def test_pro_detection_case_insensitive(hass: HomeAssistant) -> None:
     ]
 
     with patch(
-        "custom_components.wican.github_releases.async_get_clientsession"
+        "custom_components.wican_eb.github_releases.async_get_clientsession"
     ) as mock_session:
         # Mock GitHub API response
         mock_response = AsyncMock()
@@ -566,7 +566,7 @@ async def test_usb_device_gets_usb_release(hass: HomeAssistant) -> None:
     ]
 
     with patch(
-        "custom_components.wican.github_releases.async_get_clientsession"
+        "custom_components.wican_eb.github_releases.async_get_clientsession"
     ) as mock_session:
         mock_response = AsyncMock()
         mock_response.json = AsyncMock(return_value=releases)
@@ -595,7 +595,7 @@ async def test_non_list_github_body_fails_gracefully(hass: HomeAssistant) -> Non
     coordinator = GitHubReleasesCoordinator(hass, stream="obd")
 
     with patch(
-        "custom_components.wican.github_releases.async_get_clientsession"
+        "custom_components.wican_eb.github_releases.async_get_clientsession"
     ) as mock_session:
         mock_response = AsyncMock()
         mock_response.json = AsyncMock(return_value={"message": "denied"})
@@ -636,7 +636,7 @@ async def test_usb_device_accepts_combined_release_with_usb_asset(
     ]
 
     with patch(
-        "custom_components.wican.github_releases.async_get_clientsession"
+        "custom_components.wican_eb.github_releases.async_get_clientsession"
     ) as mock_session:
         mock_response = AsyncMock()
         mock_response.json = AsyncMock(return_value=releases)
@@ -664,7 +664,7 @@ async def test_releases_fetch_shared_across_coordinators(
     ]
 
     with patch(
-        "custom_components.wican.github_releases.async_get_clientsession"
+        "custom_components.wican_eb.github_releases.async_get_clientsession"
     ) as mock_session:
         mock_response = AsyncMock()
         mock_response.json = AsyncMock(return_value=releases)
@@ -695,7 +695,7 @@ async def test_releases_fetch_failure_not_cached(
     ]
 
     with patch(
-        "custom_components.wican.github_releases.async_get_clientsession"
+        "custom_components.wican_eb.github_releases.async_get_clientsession"
     ) as mock_session:
         good_response = AsyncMock()
         good_response.json = AsyncMock(return_value=releases)

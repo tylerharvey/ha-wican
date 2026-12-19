@@ -29,15 +29,15 @@ from homeassistant.util import dt as dt_util
 import pytest
 from pytest_homeassistant_custom_component.common import mock_restore_cache
 
-from custom_components.wican.api import DeviceCapabilities
-from custom_components.wican.const import (
+from custom_components.wican_eb.api import DeviceCapabilities
+from custom_components.wican_eb.const import (
     API_LEVEL_V6,
     CONF_KEEP_LAST_VALUES,
     CONF_POST_INTERVAL,
     DOMAIN,
     LAST_SEEN_KEY,
 )
-from custom_components.wican.coordinator import MeatPiDataUpdateCoordinator
+from custom_components.wican_eb.coordinator import MeatPiDataUpdateCoordinator
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -58,7 +58,7 @@ LOCATION = "device_tracker.wican_sim_location"
 RESTART = "button.wican_sim_restart"
 
 KEEP = {CONF_POST_INTERVAL: 15, CONF_KEEP_LAST_VALUES: True}
-REGISTER = "custom_components.wican._async_register_webhook_on_device"
+REGISTER = "custom_components.wican_eb._async_register_webhook_on_device"
 
 
 @pytest.fixture(autouse=True)
@@ -547,7 +547,7 @@ async def test_restore_last_push_reads_either_restore_helper(
     coordinator = MeatPiDataUpdateCoordinator(hass, mock_config_entry)
 
     with patch(
-        "custom_components.wican.coordinator.async_get_restore_state",
+        "custom_components.wican_eb.coordinator.async_get_restore_state",
         return_value=data,
     ):
         await coordinator.async_config_entry_first_refresh()

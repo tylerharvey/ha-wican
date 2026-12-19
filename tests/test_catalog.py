@@ -10,18 +10,18 @@ from homeassistant.core import HomeAssistant
 import pytest
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
-from custom_components.wican.catalog import (
+from custom_components.wican_eb.catalog import (
     _async_fetch_remote,
     _CatalogManager,
     async_setup_catalog,
     parse_catalog,
 )
-from custom_components.wican.const import (
+from custom_components.wican_eb.const import (
     CATALOG_MAX_DEVICE_TYPES,
     CATALOG_MAX_SENSORS,
     DEVICE_CATALOG_URL,
 )
-from custom_components.wican.devices import (
+from custom_components.wican_eb.devices import (
     DEVICE_TYPE_ESPNETLINK,
     DEVICE_TYPE_GENERIC,
     DEVICE_TYPE_WICAN_PRO,
@@ -208,7 +208,7 @@ def test_short_catalog_keywords_are_token_matched() -> None:
 async def test_bundled_catalog_applies_on_setup(hass: HomeAssistant) -> None:
     """With no stored copy, the bundled catalog is loaded and applied."""
     with patch(
-        "custom_components.wican.catalog._async_fetch_remote",
+        "custom_components.wican_eb.catalog._async_fetch_remote",
         new_callable=AsyncMock,
         return_value=None,
     ):
@@ -227,7 +227,7 @@ async def test_stored_catalog_wins_over_bundled(hass: HomeAssistant) -> None:
         {"catalog": _catalog(solarpi=SOLARPI), "fetched_at": 0},
     )
     with patch(
-        "custom_components.wican.catalog._async_fetch_remote",
+        "custom_components.wican_eb.catalog._async_fetch_remote",
         new_callable=AsyncMock,
         return_value=None,
     ):
@@ -246,7 +246,7 @@ async def test_corrupt_stored_catalog_falls_back_to_bundled(
     manager = _CatalogManager(hass)
     await manager._store.async_save({"catalog": {"schema": 99}})
     with patch(
-        "custom_components.wican.catalog._async_fetch_remote",
+        "custom_components.wican_eb.catalog._async_fetch_remote",
         new_callable=AsyncMock,
         return_value=None,
     ):
@@ -260,7 +260,7 @@ async def test_refresh_applies_and_persists(hass: HomeAssistant) -> None:
     """A successful remote fetch applies immediately and persists."""
     manager = _CatalogManager(hass)
     with patch(
-        "custom_components.wican.catalog._async_fetch_remote",
+        "custom_components.wican_eb.catalog._async_fetch_remote",
         new_callable=AsyncMock,
         return_value=_catalog(solarpi=SOLARPI),
     ):
@@ -276,7 +276,7 @@ async def test_refresh_rejects_invalid_document(hass: HomeAssistant) -> None:
     apply_catalog(parse_catalog(_catalog(solarpi=SOLARPI)))
     manager = _CatalogManager(hass)
     with patch(
-        "custom_components.wican.catalog._async_fetch_remote",
+        "custom_components.wican_eb.catalog._async_fetch_remote",
         new_callable=AsyncMock,
         return_value={"schema": 99},
     ):
@@ -342,11 +342,11 @@ async def test_bundled_catalog_unreadable_degrades(hass: HomeAssistant) -> None:
     manager = _CatalogManager(hass)
     with (
         patch(
-            "custom_components.wican.catalog._load_bundled_catalog",
+            "custom_components.wican_eb.catalog._load_bundled_catalog",
             return_value=None,
         ),
         patch(
-            "custom_components.wican.catalog._async_fetch_remote",
+            "custom_components.wican_eb.catalog._async_fetch_remote",
             new_callable=AsyncMock,
             return_value=None,
         ),
@@ -362,7 +362,7 @@ def test_bundled_catalog_read_failure_returns_none() -> None:
     """A broken bundled file read is contained."""
     from pathlib import Path
 
-    from custom_components.wican.catalog import _load_bundled_catalog
+    from custom_components.wican_eb.catalog import _load_bundled_catalog
 
     with patch.object(Path, "read_text", side_effect=OSError("gone")):
         assert _load_bundled_catalog() is None
@@ -373,7 +373,7 @@ async def test_refresh_persist_failure_still_applies(hass: HomeAssistant) -> Non
     manager = _CatalogManager(hass)
     with (
         patch(
-            "custom_components.wican.catalog._async_fetch_remote",
+            "custom_components.wican_eb.catalog._async_fetch_remote",
             new_callable=AsyncMock,
             return_value=_catalog(solarpi=SOLARPI),
         ),
@@ -389,8 +389,8 @@ async def test_refresh_persist_failure_still_applies(hass: HomeAssistant) -> Non
 
 def test_catalog_sensor_description_oversized_unit_dropped() -> None:
     """Defense in depth: an absurd unit is dropped at description build."""
-    from custom_components.wican.devices import CatalogSensorDef
-    from custom_components.wican.sensor import _build_catalog_sensor_description
+    from custom_components.wican_eb.devices import CatalogSensorDef
+    from custom_components.wican_eb.sensor import _build_catalog_sensor_description
 
     description = _build_catalog_sensor_description(
         CatalogSensorDef(key="x", name="X", unit="u" * 200),
@@ -407,7 +407,7 @@ async def _seed_stored_catalog(hass: HomeAssistant, doc: dict[str, Any]) -> None
     """Persist a catalog document as if a previous fetch had stored it."""
     from homeassistant.helpers.storage import Store
 
-    from custom_components.wican.const import (
+    from custom_components.wican_eb.const import (
         CATALOG_STORAGE_KEY,
         CATALOG_STORAGE_VERSION,
     )

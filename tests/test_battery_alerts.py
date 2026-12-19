@@ -49,8 +49,8 @@ from pytest_homeassistant_custom_component.common import (
     mock_restore_cache,
 )
 
-from custom_components.wican.const import KEEP_AWAKE_LEASE_SECONDS
-from custom_components.wican.sleep import (
+from custom_components.wican_eb.const import KEEP_AWAKE_LEASE_SECONDS
+from custom_components.wican_eb.sleep import (
     DeviceSleep,
     says_short_wake,
     sleep_state,
@@ -753,7 +753,7 @@ async def test_a_warning_of_the_night_is_heard_of_in_the_morning(
     changes = async_capture_events(hass, EVENT_STATE_CHANGED)
     freezer.move_to(NOW)
     # (the history catch-up that a return after hours starts has its own tests)
-    with patch("custom_components.wican._schedule_history_sync"):
+    with patch("custom_components.wican_eb._schedule_history_sync"):
         await sim.push_and_settle(sim.alert_status(**WARNING))
 
     assert hass.states.get(BATTERY_LOW).state == "off"
@@ -1121,9 +1121,9 @@ async def test_no_catch_up_and_no_probe_retry_at_a_push_of_a_short_wake(
     runtime.last_probe_retry = 0.0
 
     with (
-        patch("custom_components.wican._schedule_history_sync") as catch_up,
+        patch("custom_components.wican_eb._schedule_history_sync") as catch_up,
         patch(
-            "custom_components.wican._async_request_capability_probe", AsyncMock(),
+            "custom_components.wican_eb._async_request_capability_probe", AsyncMock(),
         ) as probe,
     ):
         sim.go_stale()
@@ -1162,7 +1162,7 @@ async def test_a_probe_in_a_short_wake_starts_no_catch_up(
     probes = sim.api.probe_calls
 
     with patch(
-        "custom_components.wican._async_request_history_sync", AsyncMock(),
+        "custom_components.wican_eb._async_request_history_sync", AsyncMock(),
     ) as run:
         # no run lately: nothing but the short wake holds one back
         runtime.last_history_sync = 0.0

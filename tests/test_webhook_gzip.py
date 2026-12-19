@@ -14,7 +14,7 @@ from typing import Any
 
 from homeassistant.core import HomeAssistant
 
-from custom_components.wican.const import MAX_WEBHOOK_BODY_BYTES
+from custom_components.wican_eb.const import MAX_WEBHOOK_BODY_BYTES
 from tests.device_sim import MeatPiDeviceSimulator
 
 GZIP_HEADERS = {"Content-Encoding": "gzip"}

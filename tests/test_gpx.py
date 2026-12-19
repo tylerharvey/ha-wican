@@ -10,8 +10,8 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 import pytest
 
-from custom_components.wican import merge_gpx_documents
-from custom_components.wican.const import DOMAIN, SERVICE_SAVE_GPX
+from custom_components.wican_eb import merge_gpx_documents
+from custom_components.wican_eb.const import DOMAIN, SERVICE_SAVE_GPX
 from tests.device_sim import MeatPiDeviceSimulator
 
 GPX_HEAD = (
@@ -56,7 +56,7 @@ def _ha_device_id(hass: HomeAssistant, entry_id: str) -> str:
 async def test_save_gpx_writes_the_track_under_www(
     hass: HomeAssistant, hass_client: Any, aioclient_mock: Any,
 ) -> None:
-    """Two device pages become one file under www/wican with every point."""
+    """Two device pages become one file under www/wican_eb with every point."""
     sim = await _device(hass, hass_client, aioclient_mock)
     sim.api.gpx_documents = [
         _doc([(-25.3, 131.0), (-25.31, 131.01)], "1793900000:200", True),
@@ -72,7 +72,7 @@ async def test_save_gpx_writes_the_track_under_www(
     )
 
     assert response["points"] == 3
-    assert response["url"].startswith("/local/wican/")
+    assert response["url"].startswith("/local/wican_eb/")
     path = response["path"]
     assert os.path.exists(path)
     with open(path, encoding="utf-8") as handle:
@@ -93,7 +93,7 @@ async def test_save_gpx_without_points_or_route_raises(
     """No points in the window, or a firmware without the route: an error, no file."""
     sim = await _device(hass, hass_client, aioclient_mock)
     device_id = _ha_device_id(hass, sim.entry.entry_id)
-    folder = hass.config.path("www", "wican")
+    folder = hass.config.path("www", "wican_eb")
     before = set(os.listdir(folder)) if os.path.isdir(folder) else set()
 
     sim.api.gpx_documents = [_doc([], "1793900000:0", False)]

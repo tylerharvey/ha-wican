@@ -21,7 +21,7 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
 
-from custom_components.wican.const import DOMAIN, GITHUB_RELEASES_UPDATE_INTERVAL
+from custom_components.wican_eb.const import DOMAIN, GITHUB_RELEASES_UPDATE_INTERVAL
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -42,7 +42,7 @@ pytestmark = pytest.mark.skip(
 def mock_params_update():
     """Mock async_update_params_from_github to prevent blocking I/O in tests."""
     with patch(
-        "custom_components.wican.param_loader.async_update_params_from_github",
+        "custom_components.wican_eb.param_loader.async_update_params_from_github",
         new_callable=AsyncMock,
         return_value=False,
     ):
@@ -157,11 +157,11 @@ async def test_update_entity_setup(
 
     with (
         patch(
-            "custom_components.wican._async_register_webhook_on_device",
+            "custom_components.wican_eb._async_register_webhook_on_device",
             return_value=True,
         ),
         patch(
-            "custom_components.wican.github_releases.async_get_clientsession",
+            "custom_components.wican_eb.github_releases.async_get_clientsession",
         ) as mock_session,
     ):
         # Mock GitHub API response
@@ -196,11 +196,11 @@ async def test_installed_version_from_coordinator(
 
     with (
         patch(
-            "custom_components.wican._async_register_webhook_on_device",
+            "custom_components.wican_eb._async_register_webhook_on_device",
             return_value=True,
         ),
         patch(
-            "custom_components.wican.github_releases.async_get_clientsession",
+            "custom_components.wican_eb.github_releases.async_get_clientsession",
         ) as mock_session,
     ):
         # Mock GitHub API
@@ -243,11 +243,11 @@ async def test_latest_version_from_github(
 
     with (
         patch(
-            "custom_components.wican._async_register_webhook_on_device",
+            "custom_components.wican_eb._async_register_webhook_on_device",
             return_value=True,
         ),
         patch(
-            "custom_components.wican.github_releases.async_get_clientsession",
+            "custom_components.wican_eb.github_releases.async_get_clientsession",
         ) as mock_session,
     ):
         # Mock GitHub API - use correct pattern for 'await session.get()' not 'async with'
@@ -276,14 +276,14 @@ async def test_firmware_filename_standard(
 
     with (
         patch(
-            "custom_components.wican._async_register_webhook_on_device",
+            "custom_components.wican_eb._async_register_webhook_on_device",
             return_value=True,
         ),
         patch(
-            "custom_components.wican.github_releases.async_get_clientsession",
+            "custom_components.wican_eb.github_releases.async_get_clientsession",
         ) as mock_gh_session,
         patch(
-            "custom_components.wican.update.async_get_clientsession",
+            "custom_components.wican_eb.update.async_get_clientsession",
         ) as mock_update_session,
     ):
         # Mock GitHub API
@@ -337,14 +337,14 @@ async def test_firmware_filename_pro(
 
     with (
         patch(
-            "custom_components.wican._async_register_webhook_on_device",
+            "custom_components.wican_eb._async_register_webhook_on_device",
             return_value=True,
         ),
         patch(
-            "custom_components.wican.github_releases.async_get_clientsession",
+            "custom_components.wican_eb.github_releases.async_get_clientsession",
         ) as mock_gh_session,
         patch(
-            "custom_components.wican.update.async_get_clientsession",
+            "custom_components.wican_eb.update.async_get_clientsession",
         ) as mock_update_session,
     ):
         # Mock GitHub API with PRO release
@@ -397,14 +397,14 @@ async def test_firmware_filename_usb(
 
     with (
         patch(
-            "custom_components.wican._async_register_webhook_on_device",
+            "custom_components.wican_eb._async_register_webhook_on_device",
             return_value=True,
         ),
         patch(
-            "custom_components.wican.github_releases.async_get_clientsession",
+            "custom_components.wican_eb.github_releases.async_get_clientsession",
         ) as mock_gh_session,
         patch(
-            "custom_components.wican.update.async_get_clientsession",
+            "custom_components.wican_eb.update.async_get_clientsession",
         ) as mock_update_session,
     ):
         # Mock GitHub API with standard release (has both OBD and USB assets)
@@ -457,14 +457,14 @@ async def test_firmware_download_404_error(
 
     with (
         patch(
-            "custom_components.wican._async_register_webhook_on_device",
+            "custom_components.wican_eb._async_register_webhook_on_device",
             return_value=True,
         ),
         patch(
-            "custom_components.wican.github_releases.async_get_clientsession",
+            "custom_components.wican_eb.github_releases.async_get_clientsession",
         ) as mock_gh_session,
         patch(
-            "custom_components.wican.update.async_get_clientsession",
+            "custom_components.wican_eb.update.async_get_clientsession",
         ) as mock_update_session,
     ):
         # Mock GitHub API
@@ -505,14 +505,14 @@ async def test_firmware_upload_connection_error(
 
     with (
         patch(
-            "custom_components.wican._async_register_webhook_on_device",
+            "custom_components.wican_eb._async_register_webhook_on_device",
             return_value=True,
         ),
         patch(
-            "custom_components.wican.github_releases.async_get_clientsession",
+            "custom_components.wican_eb.github_releases.async_get_clientsession",
         ) as mock_gh_session,
         patch(
-            "custom_components.wican.update.async_get_clientsession",
+            "custom_components.wican_eb.update.async_get_clientsession",
         ) as mock_update_session,
     ):
         # Mock GitHub API
@@ -560,14 +560,14 @@ async def test_firmware_update_with_specific_version(
 
     with (
         patch(
-            "custom_components.wican._async_register_webhook_on_device",
+            "custom_components.wican_eb._async_register_webhook_on_device",
             return_value=True,
         ),
         patch(
-            "custom_components.wican.github_releases.async_get_clientsession",
+            "custom_components.wican_eb.github_releases.async_get_clientsession",
         ) as mock_gh_session,
         patch(
-            "custom_components.wican.update.async_get_clientsession",
+            "custom_components.wican_eb.update.async_get_clientsession",
         ) as mock_update_session,
     ):
         # Mock GitHub API
@@ -660,11 +660,11 @@ async def test_update_entity_unavailable_without_version(
 
     with (
         patch(
-            "custom_components.wican._async_register_webhook_on_device",
+            "custom_components.wican_eb._async_register_webhook_on_device",
             return_value=True,
         ),
         patch(
-            "custom_components.wican.github_releases.async_get_clientsession",
+            "custom_components.wican_eb.github_releases.async_get_clientsession",
         ) as mock_session,
     ):
         # Mock GitHub API
@@ -695,14 +695,14 @@ async def test_progress_reporting_during_update(
 
     with (
         patch(
-            "custom_components.wican._async_register_webhook_on_device",
+            "custom_components.wican_eb._async_register_webhook_on_device",
             return_value=True,
         ),
         patch(
-            "custom_components.wican.github_releases.async_get_clientsession",
+            "custom_components.wican_eb.github_releases.async_get_clientsession",
         ) as mock_gh_session,
         patch(
-            "custom_components.wican.update.async_get_clientsession",
+            "custom_components.wican_eb.update.async_get_clientsession",
         ) as mock_update_session,
         patch("asyncio.sleep", return_value=None),  # Speed up test
     ):
@@ -757,7 +757,7 @@ async def test_ota_prefers_v6_route_with_legacy_fallback(
 
     import aiohttp as aiohttp_mod
 
-    from custom_components.wican.update import MeatPiUpdateEntity
+    from custom_components.wican_eb.update import MeatPiUpdateEntity
 
     entity = MeatPiUpdateEntity(init_integration)
     entity.hass = hass
@@ -772,7 +772,7 @@ async def test_ota_prefers_v6_route_with_legacy_fallback(
     session = MagicMock()
     session.post = AsyncMock(side_effect=lambda url, **kw: (posted.append(str(url)), ok)[1])
     with patch(
-        "custom_components.wican.update.async_get_clientsession",
+        "custom_components.wican_eb.update.async_get_clientsession",
         return_value=session,
     ):
         await entity._upload_firmware_to_device(b"fw", "wican-fw_obd_v500.bin")
@@ -795,7 +795,7 @@ async def test_ota_prefers_v6_route_with_legacy_fallback(
 
     session.post = AsyncMock(side_effect=_route)
     with patch(
-        "custom_components.wican.update.async_get_clientsession",
+        "custom_components.wican_eb.update.async_get_clientsession",
         return_value=session,
     ):
         await entity._upload_firmware_to_device(b"fw", "wican-fw_obd_v500.bin")
@@ -832,7 +832,7 @@ async def test_latest_version_recovers_after_failed_first_fetch(
     mock_get = AsyncMock(side_effect=[gateway_timeout, good])
 
     with patch(
-        "custom_components.wican.github_releases.async_get_clientsession",
+        "custom_components.wican_eb.github_releases.async_get_clientsession",
     ) as mock_session:
         mock_session.return_value.get = mock_get
 

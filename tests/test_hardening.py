@@ -19,9 +19,9 @@ from homeassistant.core import CoreState, HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.wican import _async_request_webhook_registration
-from custom_components.wican.const import DOMAIN
-from custom_components.wican.sensor import (
+from custom_components.wican_eb import _async_request_webhook_registration
+from custom_components.wican_eb.const import DOMAIN
+from custom_components.wican_eb.sensor import (
     DYNAMIC_PID_SENSORS,
     _build_pid_entity_description,
     _coerce_numeric_value,
@@ -160,7 +160,7 @@ async def test_corrupt_entries_in_stored_pid_keys_are_skipped(
     """Junk entries inside a stored pid_keys list are skipped on restore."""
     await device.async_setup()
     with patch(
-        "custom_components.wican._async_register_webhook_on_device",
+        "custom_components.wican_eb._async_register_webhook_on_device",
         return_value=True,
     ):
         hass.config_entries.async_update_entry(
@@ -267,7 +267,7 @@ async def test_startup_deferred_registration_fires_once_started(
 
     register = AsyncMock(return_value=True)
     with patch(
-        "custom_components.wican._async_register_webhook_on_device", register,
+        "custom_components.wican_eb._async_register_webhook_on_device", register,
     ):
         hass.set_state(CoreState.running)
         hass.bus.async_fire(EVENT_HOMEASSISTANT_STARTED)
@@ -289,7 +289,7 @@ async def test_unload_before_startup_cancels_deferred_registration(
 
     register = AsyncMock(return_value=True)
     with patch(
-        "custom_components.wican._async_register_webhook_on_device", register,
+        "custom_components.wican_eb._async_register_webhook_on_device", register,
     ):
         hass.set_state(CoreState.running)
         hass.bus.async_fire(EVENT_HOMEASSISTANT_STARTED)
@@ -334,7 +334,7 @@ async def test_unload_while_the_started_event_fires_is_quiet(
 
     register = AsyncMock(return_value=True)
     with patch(
-        "custom_components.wican._async_register_webhook_on_device", register,
+        "custom_components.wican_eb._async_register_webhook_on_device", register,
     ):
         hass.set_state(CoreState.running)
         hass.bus.async_fire(EVENT_HOMEASSISTANT_STARTED)
@@ -381,7 +381,7 @@ async def test_push_racing_unload_gets_503_and_no_error(
         return {"status": {"device_id": device.device_id, "uptime": "x"}}
 
     with patch(
-        "custom_components.wican._async_read_webhook_json",
+        "custom_components.wican_eb._async_read_webhook_json",
         side_effect=_slow_read,
     ):
         push_task = asyncio.ensure_future(device.push({"ignored": True}))
@@ -420,7 +420,7 @@ async def test_unload_during_running_registration_is_clean(
         return False
 
     with patch(
-        "custom_components.wican._async_register_webhook_on_device",
+        "custom_components.wican_eb._async_register_webhook_on_device",
         side_effect=_blocked_register,
     ):
         reg_task = asyncio.ensure_future(
@@ -448,7 +448,7 @@ async def test_failed_platform_unload_keeps_webhook_registered(
     unloaded; if that unload failed, the entry stayed loaded but was
     deaf to pushes.
     """
-    from custom_components.wican import async_unload_entry
+    from custom_components.wican_eb import async_unload_entry
 
     await device.async_setup()
     entry = device.entry

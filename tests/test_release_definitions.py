@@ -20,19 +20,19 @@ from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError
 import pytest
 
-from custom_components.wican import param_loader
-from custom_components.wican.catalog import _CatalogManager
-from custom_components.wican.const import (
+from custom_components.wican_eb import param_loader
+from custom_components.wican_eb.catalog import _CatalogManager
+from custom_components.wican_eb.const import (
     CONF_POST_INTERVAL,
     CONF_RELEASE_DEFINITIONS,
     DOMAIN,
 )
-from custom_components.wican.devices import (
+from custom_components.wican_eb.devices import (
     DEVICE_TYPE_ESPNETLINK,
     get_profile,
     is_known_device_type,
 )
-from custom_components.wican.param_loader import ParamsFetchResult
+from custom_components.wican_eb.param_loader import ParamsFetchResult
 
 from .conftest import MockConfigEntry
 
@@ -241,7 +241,7 @@ async def test_catalog_fetched_after_the_option_came_on_is_not_applied(
         hass.config_entries.async_update_entry(entry, options=RELEASE)
         return SOLARPI_CATALOG
 
-    with patch("custom_components.wican.catalog._async_fetch_remote", fetched_late):
+    with patch("custom_components.wican_eb.catalog._async_fetch_remote", fetched_late):
         assert await manager.async_refresh() is False
     assert not is_known_device_type("solarpi")
 

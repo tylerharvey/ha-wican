@@ -39,9 +39,9 @@ from pytest_homeassistant_custom_component.common import (
 )
 import voluptuous as vol
 
-from custom_components.wican import _async_request_capability_probe
-from custom_components.wican.api import MeatPiApiClient
-from custom_components.wican.const import (
+from custom_components.wican_eb import _async_request_capability_probe
+from custom_components.wican_eb.api import MeatPiApiClient
+from custom_components.wican_eb.const import (
     DOMAIN,
     KEEP_AWAKE_LEASE_SECONDS,
     KEEP_AWAKE_RENEW_SECONDS,
@@ -51,12 +51,12 @@ from custom_components.wican.const import (
     SLEEP_REQUEST_BY,
     WICAN_DATA_UPDATE_INTERVAL,
 )
-from custom_components.wican.exceptions import (
+from custom_components.wican_eb.exceptions import (
     MeatPiApiAuthError,
     MeatPiApiConnectionError,
     MeatPiApiError,
 )
-from custom_components.wican.sleep import (
+from custom_components.wican_eb.sleep import (
     DeviceSleep,
     sleep_request_error,
     sleep_state,
@@ -115,8 +115,8 @@ def _loud(caplog: pytest.LogCaptureFixture) -> list[str]:
     return [
         record.getMessage()
         for record in caplog.records
-        if record.name.startswith("custom_components.wican")
-        and record.name != "custom_components.wican.github_releases"
+        if record.name.startswith("custom_components.wican_eb")
+        and record.name != "custom_components.wican_eb.github_releases"
         and record.levelno >= logging.WARNING
     ]
 
@@ -540,7 +540,7 @@ async def test_a_device_that_says_it_sleeps_is_away_at_once(
     assert hass.states.get(CONNECTED).state == "on"
 
     caplog.clear()
-    with caplog.at_level(logging.INFO, logger="custom_components.wican"):
+    with caplog.at_level(logging.INFO, logger="custom_components.wican_eb"):
         await sim.push(
             sim.sleep_status(cause="request", sleep_in_s=3, wake_after_s=1800),
         )
@@ -573,7 +573,7 @@ async def test_a_device_that_says_it_sleeps_is_away_at_once(
     # a minute later (a short sleep: under the time that counts as a gap in
     # the readings, which would start a history catch-up)
     caplog.clear()
-    with caplog.at_level(logging.INFO, logger="custom_components.wican"):
+    with caplog.at_level(logging.INFO, logger="custom_components.wican_eb"):
         freezer.tick(timedelta(seconds=60))
         await sim.push_and_settle(sim.sleep_status())
     assert hass.states.get(CONNECTED).state == "on"
@@ -626,7 +626,7 @@ async def test_a_sleep_by_the_battery_names_the_voltage(
     sim = await _device(hass, hass_client, aioclient_mock)
     await sim.push_and_settle(sim.sleep_status(cause="delay", sleep_in_s=5))
 
-    with caplog.at_level(logging.INFO, logger="custom_components.wican"):
+    with caplog.at_level(logging.INFO, logger="custom_components.wican_eb"):
         await sim.push(sim.sleep_status("sleeping", "delay"))
         await hass.async_block_till_done()
 

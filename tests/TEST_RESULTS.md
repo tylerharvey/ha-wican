@@ -116,7 +116,7 @@ assert coordinator.data is None  # Not {}!
 pytest
 
 # Run with coverage
-pytest --cov=custom_components.wican --cov-report=html
+pytest --cov=custom_components.wican_eb --cov-report=html
 
 # Run specific test file
 pytest tests/test_sensor.py

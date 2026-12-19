@@ -82,9 +82,8 @@ firmware, and — on firmware V6+ — offers control buttons backed by the
 device's HTTP API.
 
 This integration is distributed via HACS and is not part of the default Home
-Assistant integrations. (Its internal Home Assistant domain remains `wican`
-for compatibility with existing installations; everything user-facing is
-MeatPi.)
+Assistant integrations. (Its internal Home Assistant domain is `wican_eb`, so it can be
+installed alongside the upstream MeatPi integration.)
 
 The documentation for the hardware itself (WiCAN OBD / WiCAN USB / WiCAN-Pro),
 including how to wire it up, configure protocols, and set up per-vehicle PIDs,
@@ -563,27 +562,27 @@ device's recorded track on Home Assistant's own map (no resource entry
 needed, the integration registers it):
 
 ```yaml
-type: custom:wican-gpx-card
-device_id: <the WiCAN device>   # or url: /local/wican/<file>.gpx
+type: custom:wican-eb-gpx-card
+device_id: <the WiCAN device>   # or url: /local/wican_eb/<file>.gpx
 hours: 24                       # how far back (1..720)
 title: GPS track
 height: 320                     # px
 ```
 
-With `device_id` the card calls `wican.save_gpx` when it is shown and
+With `device_id` the card calls `wican_eb.save_gpx` when it is shown and
 draws the file it saved (one path per track segment, a new segment
 after ten minutes without a fix); with `url` it draws a file already
-under `www/wican/`. The line under the map names the points and the
+under `www/wican_eb/`. The line under the map names the points and the
 span, or says why there is nothing (no SD card log, a log not in JSON
 lines or CSV, no fix in the window).
 
 A position has no statistics and Home Assistant cannot write a past
 location, so the GPS fix the device records (the `gps_*` parameters,
 when a GPS receiver or an ESPNetLink is attached) is not backfilled onto
-the Location tracker. Instead the service **`wican.save_gpx`** (fields:
+the Location tracker. Instead the service **`wican_eb.save_gpx`** (fields:
 the device, hours back, default 24) fetches the recorded fix from the
 device as a GPX 1.1 track (`GET /api/logger/gpx`) and saves it under
-`<config>/www/wican/`, where it is served as `/local/wican/<file>.gpx`;
+`<config>/www/wican_eb/`, where it is served as `/local/wican_eb/<file>.gpx`;
 the service response carries the path, the URL and the point count. The
 device's Logger page offers the same download.
 
@@ -639,8 +638,8 @@ Two actions do the same with a time:
 
 | Action | Fields | What it does |
 |---|---|---|
-| `wican.sleep` | `device_id`, `wake_after` (optional, 10 seconds to 7 days) | Puts the device to sleep. With `wake_after` it wakes by itself after that time, or earlier when the battery voltage rises above the wake-up voltage. A sleep asked for while that voltage is already there wakes on the voltage only after the battery has dropped and risen again. A keep-awake ends with it. |
-| `wican.keep_awake` | `device_id`, `duration` (up to 7 days), `poll` (optional, on by default) | Keeps the device awake for that time: the Keep awake switch is on until then. Switch it off to end it early. With `poll: false` the car is not polled under the sleep voltage meanwhile. |
+| `wican_eb.sleep` | `device_id`, `wake_after` (optional, 10 seconds to 7 days) | Puts the device to sleep. With `wake_after` it wakes by itself after that time, or earlier when the battery voltage rises above the wake-up voltage. A sleep asked for while that voltage is already there wakes on the voltage only after the battery has dropped and risen again. A keep-awake ends with it. |
+| `wican_eb.keep_awake` | `device_id`, `duration` (up to 7 days), `poll` (optional, on by default) | Keeps the device awake for that time: the Keep awake switch is on until then. Switch it off to end it early. With `poll: false` the car is not polled under the sleep voltage meanwhile. |
 
 The device refuses a sleep without a wake time while its battery is not
 under the wake-up voltage, and any sleep while firmware is being written;
@@ -678,7 +677,7 @@ automation:
         entity_id: binary_sensor.charger_connected
         state: "on"
     actions:
-      - action: wican.sleep
+      - action: wican_eb.sleep
         data:
           device_id: <the WiCAN device>
           wake_after:
@@ -898,7 +897,7 @@ no push ended a silence: the device was away for less than five post intervals,
 or its pushes did not reach Home Assistant.
 
 For one line per run in the Home Assistant log, set the logger
-`custom_components.wican.history_log` to `debug`.
+`custom_components.wican_eb.history_log` to `debug`.
 
 **"The device said it has nothing more at ..., but it is writing ..."** (a
 warning in the log, `ended_before_the_newest_file` in the diagnostics):

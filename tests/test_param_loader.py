@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.wican.param_loader import (
+from custom_components.wican_eb.param_loader import (
     get_param_unit,
     get_param_device_class,
     get_param_icon,
@@ -358,26 +358,26 @@ class TestPidAliasNormalization:
 
     def test_normalize_hex_prefix_with_alias_suffix(self) -> None:
         """A hex prefix + aliased suffix that is not itself a full alias."""
-        from custom_components.wican.param_loader import _normalize_param_name
+        from custom_components.wican_eb.param_loader import _normalize_param_name
 
         # "0f-rpm" is not a full alias, but suffix "rpm" is -> ENGINE_RPM.
         assert _normalize_param_name("0F-rpm") == "ENGINE_RPM"
 
     def test_normalize_hex_prefix_with_camelcase_suffix(self) -> None:
         """A hex prefix + CamelCase suffix that converts to a known param."""
-        from custom_components.wican.param_loader import _normalize_param_name
+        from custom_components.wican_eb.param_loader import _normalize_param_name
 
         assert _normalize_param_name("0F-CoolantTmp") == "COOLANT_TMP"
 
     def test_normalize_camelcase_without_prefix(self) -> None:
         """CamelCase without a hex prefix converts to UPPER_SNAKE_CASE."""
-        from custom_components.wican.param_loader import _normalize_param_name
+        from custom_components.wican_eb.param_loader import _normalize_param_name
 
         assert _normalize_param_name("CoolantTmp") == "COOLANT_TMP"
 
     def test_normalize_unknown_falls_back_to_upper(self) -> None:
         """An unmatched name falls back to its uppercase form."""
-        from custom_components.wican.param_loader import _normalize_param_name
+        from custom_components.wican_eb.param_loader import _normalize_param_name
 
         assert _normalize_param_name("zz-unknown") == "ZZ-UNKNOWN"
 
@@ -389,7 +389,7 @@ class TestParamFileLoading:
         """A missing params.json yields an empty dict."""
         from unittest.mock import patch
 
-        from custom_components.wican import param_loader as pl
+        from custom_components.wican_eb import param_loader as pl
 
         with patch.object(
             pl, "_get_params_file_path", return_value=tmp_path / "missing.json",
@@ -400,7 +400,7 @@ class TestParamFileLoading:
         """Malformed params.json yields an empty dict."""
         from unittest.mock import patch
 
-        from custom_components.wican import param_loader as pl
+        from custom_components.wican_eb import param_loader as pl
 
         bad = tmp_path / "params.json"
         bad.write_text("{not valid json", encoding="utf-8")
@@ -441,7 +441,7 @@ class TestGitHubParamsFetch:
     @pytest.mark.asyncio
     async def test_fetch_success(self) -> None:
         """A healthy fetch returns validated params and the ETag."""
-        from custom_components.wican.param_loader import async_fetch_params_from_github
+        from custom_components.wican_eb.param_loader import async_fetch_params_from_github
 
         session = _mock_session(
             body=b'{"TEST_PARAM": {"description": "Test", "settings": {"unit": "V"}}}',
@@ -456,7 +456,7 @@ class TestGitHubParamsFetch:
     @pytest.mark.asyncio
     async def test_fetch_not_modified(self) -> None:
         """HTTP 304 reports unchanged and keeps the cached ETag."""
-        from custom_components.wican.param_loader import async_fetch_params_from_github
+        from custom_components.wican_eb.param_loader import async_fetch_params_from_github
 
         session = _mock_session(status=304)
         result = await async_fetch_params_from_github(session, etag='W/"old"')
@@ -469,7 +469,7 @@ class TestGitHubParamsFetch:
     @pytest.mark.asyncio
     async def test_fetch_http_error(self) -> None:
         """HTTP errors report a failed fetch."""
-        from custom_components.wican.param_loader import async_fetch_params_from_github
+        from custom_components.wican_eb.param_loader import async_fetch_params_from_github
 
         result = await async_fetch_params_from_github(_mock_session(status=404))
         assert not result.ok
@@ -477,7 +477,7 @@ class TestGitHubParamsFetch:
     @pytest.mark.asyncio
     async def test_fetch_invalid_json(self) -> None:
         """Garbage bodies report a failed fetch."""
-        from custom_components.wican.param_loader import async_fetch_params_from_github
+        from custom_components.wican_eb.param_loader import async_fetch_params_from_github
 
         result = await async_fetch_params_from_github(
             _mock_session(body=b"invalid json {{{"),
@@ -487,7 +487,7 @@ class TestGitHubParamsFetch:
     @pytest.mark.asyncio
     async def test_fetch_wrong_shape(self) -> None:
         """A JSON body that is not an object reports a failed fetch."""
-        from custom_components.wican.param_loader import async_fetch_params_from_github
+        from custom_components.wican_eb.param_loader import async_fetch_params_from_github
 
         result = await async_fetch_params_from_github(
             _mock_session(body=b'["a", "list"]'),
@@ -500,7 +500,7 @@ class TestGitHubParamsFetch:
         import asyncio
         from unittest.mock import MagicMock
 
-        from custom_components.wican.param_loader import async_fetch_params_from_github
+        from custom_components.wican_eb.param_loader import async_fetch_params_from_github
 
         session = MagicMock()
         session.get = MagicMock(side_effect=asyncio.TimeoutError())
@@ -510,7 +510,7 @@ class TestGitHubParamsFetch:
     @pytest.mark.asyncio
     async def test_fetch_oversized_declared(self) -> None:
         """A giant declared Content-Length is refused before the read."""
-        from custom_components.wican.param_loader import async_fetch_params_from_github
+        from custom_components.wican_eb.param_loader import async_fetch_params_from_github
 
         session = _mock_session(headers={"Content-Length": str(10**9)})
         result = await async_fetch_params_from_github(session)
@@ -519,8 +519,8 @@ class TestGitHubParamsFetch:
     @pytest.mark.asyncio
     async def test_fetch_oversized_body(self) -> None:
         """A giant undeclared body is refused after the bounded read."""
-        from custom_components.wican.const import PARAMS_MAX_BYTES
-        from custom_components.wican.param_loader import async_fetch_params_from_github
+        from custom_components.wican_eb.const import PARAMS_MAX_BYTES
+        from custom_components.wican_eb.param_loader import async_fetch_params_from_github
 
         session = _mock_session(body=b"x" * (PARAMS_MAX_BYTES + 1))
         result = await async_fetch_params_from_github(session)
@@ -528,7 +528,7 @@ class TestGitHubParamsFetch:
 
     def test_compute_hash_consistency(self) -> None:
         """Hash computation is deterministic and SHA256-shaped."""
-        from custom_components.wican.param_loader import _compute_hash
+        from custom_components.wican_eb.param_loader import _compute_hash
 
         data = b'{"test": "data"}'
         assert _compute_hash(data) == _compute_hash(data)
@@ -536,7 +536,7 @@ class TestGitHubParamsFetch:
 
     def test_reload_params(self) -> None:
         """reload_params reloads the bundled file."""
-        from custom_components.wican.param_loader import get_all_params, reload_params
+        from custom_components.wican_eb.param_loader import get_all_params, reload_params
 
         reload_params()
         params = get_all_params()
@@ -548,22 +548,22 @@ class TestValidateRemoteParams:
     """Bounds on remote params documents (hostile-content hardening)."""
 
     def test_wrong_shape_rejected(self) -> None:
-        from custom_components.wican.param_loader import _validate_remote_params
+        from custom_components.wican_eb.param_loader import _validate_remote_params
 
         assert _validate_remote_params(["not", "a", "dict"]) is None
         assert _validate_remote_params("nope") is None
         assert _validate_remote_params(None) is None
 
     def test_entry_flood_capped(self) -> None:
-        from custom_components.wican.const import PARAMS_MAX_ENTRIES
-        from custom_components.wican.param_loader import _validate_remote_params
+        from custom_components.wican_eb.const import PARAMS_MAX_ENTRIES
+        from custom_components.wican_eb.param_loader import _validate_remote_params
 
         flood = {f"P{i}": {"description": "x", "settings": {}} for i in range(PARAMS_MAX_ENTRIES * 2)}
         validated = _validate_remote_params(flood)
         assert len(validated) == PARAMS_MAX_ENTRIES
 
     def test_invalid_entries_dropped(self) -> None:
-        from custom_components.wican.param_loader import _validate_remote_params
+        from custom_components.wican_eb.param_loader import _validate_remote_params
 
         raw = {
             "GOOD": {"description": "ok", "settings": {"unit": "V", "class": "voltage"}},
@@ -585,7 +585,7 @@ class TestParamsManagerSync:
     @pytest.fixture(autouse=True)
     def _restore_params(self):
         """Keep the module-global params table pristine across tests."""
-        from custom_components.wican import param_loader as pl
+        from custom_components.wican_eb import param_loader as pl
 
         saved = dict(pl._PARAMS)
         yield
@@ -594,7 +594,7 @@ class TestParamsManagerSync:
 
     @staticmethod
     def _fetch_result(**kwargs):
-        from custom_components.wican.param_loader import ParamsFetchResult
+        from custom_components.wican_eb.param_loader import ParamsFetchResult
 
         return ParamsFetchResult(**kwargs)
 
@@ -603,7 +603,7 @@ class TestParamsManagerSync:
         """A successful fetch updates memory and lands in .storage."""
         from unittest.mock import AsyncMock, patch
 
-        from custom_components.wican import param_loader as pl
+        from custom_components.wican_eb import param_loader as pl
 
         new_params = {"NEWP": {"description": "New", "settings": {"unit": "V"}}}
         with patch.object(
@@ -622,7 +622,7 @@ class TestParamsManagerSync:
         """A failed fetch changes nothing and reports no update."""
         from unittest.mock import AsyncMock, patch
 
-        from custom_components.wican import param_loader as pl
+        from custom_components.wican_eb import param_loader as pl
 
         before = dict(pl._PARAMS)
         with patch.object(
@@ -637,7 +637,7 @@ class TestParamsManagerSync:
         """Back-to-back setup syncs fold into one fetch; force bypasses."""
         from unittest.mock import AsyncMock, patch
 
-        from custom_components.wican import param_loader as pl
+        from custom_components.wican_eb import param_loader as pl
 
         fetch = AsyncMock(return_value=self._fetch_result(ok=True, unchanged=True))
         with patch.object(pl, "async_fetch_params_from_github", fetch):
@@ -652,7 +652,7 @@ class TestParamsManagerSync:
         """The last fetched copy applies from .storage even offline."""
         from unittest.mock import AsyncMock, patch
 
-        from custom_components.wican import param_loader as pl
+        from custom_components.wican_eb import param_loader as pl
 
         stored_params = {"STOREDP": {"description": "s", "settings": {"unit": "A"}}}
         await pl._get_manager(hass)._store.async_save(
@@ -673,7 +673,7 @@ class TestParamsManagerSync:
         """Bundled-only entries survive older .storage and remote sync; remote wins conflicts."""
         from unittest.mock import AsyncMock, patch
 
-        from custom_components.wican import param_loader as pl
+        from custom_components.wican_eb import param_loader as pl
 
         bundled_custom = {
             "LOCAL_ONLY": {"description": "Bundled custom", "settings": {"unit": "V"}},
@@ -718,7 +718,7 @@ class TestParamsManagerSync:
         """The button path distinguishes failure (None) from no-change."""
         from unittest.mock import AsyncMock, patch
 
-        from custom_components.wican import param_loader as pl
+        from custom_components.wican_eb import param_loader as pl
 
         with patch.object(
             pl, "async_fetch_params_from_github",
@@ -741,7 +741,7 @@ class TestBundledLoadHardening:
         module import and with it the whole integration."""
         from unittest.mock import patch
 
-        from custom_components.wican import param_loader as pl
+        from custom_components.wican_eb import param_loader as pl
 
         bad = tmp_path / "params.json"
         bad.write_bytes(b"\xff\xfe\x00garbage")
@@ -752,7 +752,7 @@ class TestBundledLoadHardening:
         """An unreadable file (e.g. after a botched update) degrades too."""
         from unittest.mock import MagicMock, patch
 
-        from custom_components.wican import param_loader as pl
+        from custom_components.wican_eb import param_loader as pl
 
         path = MagicMock()
         path.open.side_effect = PermissionError("denied")
@@ -765,7 +765,7 @@ class TestStoredEtagTrust:
 
     @pytest.fixture(autouse=True)
     def _restore_params(self):
-        from custom_components.wican import param_loader as pl
+        from custom_components.wican_eb import param_loader as pl
 
         saved = dict(pl._PARAMS)
         yield
@@ -783,8 +783,8 @@ class TestStoredEtagTrust:
         """
         from unittest.mock import AsyncMock, patch
 
-        from custom_components.wican import param_loader as pl
-        from custom_components.wican.param_loader import ParamsFetchResult
+        from custom_components.wican_eb import param_loader as pl
+        from custom_components.wican_eb.param_loader import ParamsFetchResult
 
         manager = pl._get_manager(hass)
         await manager._store.async_save(
@@ -803,8 +803,8 @@ class TestStoredEtagTrust:
         """A valid stored payload keeps the cheap conditional request."""
         from unittest.mock import AsyncMock, patch
 
-        from custom_components.wican import param_loader as pl
-        from custom_components.wican.param_loader import ParamsFetchResult
+        from custom_components.wican_eb import param_loader as pl
+        from custom_components.wican_eb.param_loader import ParamsFetchResult
 
         manager = pl._get_manager(hass)
         await manager._store.async_save(
@@ -842,7 +842,7 @@ class TestBatteryDeviceClassInference:
 
     def test_infer_device_class_from_unit(self) -> None:
         """infer_device_class_from_unit covers electrical, thermal, and unknown units."""
-        from custom_components.wican.param_loader import infer_device_class_from_unit
+        from custom_components.wican_eb.param_loader import infer_device_class_from_unit
 
         assert infer_device_class_from_unit("V") == "voltage"
         assert infer_device_class_from_unit("mV") == "voltage"
@@ -873,12 +873,12 @@ class TestLifetimeCounterStateClass:
         ],
     )
     def test_lifetime_counters_return_total_increasing(self, pid_name: str) -> None:
-        from custom_components.wican.param_loader import get_param_state_class
+        from custom_components.wican_eb.param_loader import get_param_state_class
 
         assert get_param_state_class(pid_name) == "total_increasing"
 
     @pytest.mark.parametrize("pid_name", ["SOC", "HV_KWH_R", "RANGE", "SPEED", "SomeRow"])
     def test_non_counters_return_none(self, pid_name: str) -> None:
-        from custom_components.wican.param_loader import get_param_state_class
+        from custom_components.wican_eb.param_loader import get_param_state_class
 
         assert get_param_state_class(pid_name) is None

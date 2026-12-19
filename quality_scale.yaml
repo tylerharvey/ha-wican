@@ -39,12 +39,12 @@ bronze:
     - requirement: "Config flow for user-friendly setup"
       status: compliant
       notes: "Full config flow with user and zeroconf discovery flows"
-      evidence: "custom_components/wican/config_flow.py"
+      evidence: "custom_components/wican_eb/config_flow.py"
       
     - requirement: "Unique IDs for entities"
       status: compliant
       notes: "MAC-based unique IDs for stable entity identification"
-      evidence: "custom_components/wican/entity.py:58-59"
+      evidence: "custom_components/wican_eb/entity.py:58-59"
       
     - requirement: "No blocking I/O in event loop"
       status: compliant
@@ -82,22 +82,22 @@ silver:
     - requirement: "Diagnostics support"
       status: compliant
       notes: "Comprehensive diagnostics with sensitive data redaction"
-      evidence: "custom_components/wican/diagnostics.py"
+      evidence: "custom_components/wican_eb/diagnostics.py"
       
     - requirement: "Configuration via config entries (not YAML)"
       status: compliant
       notes: "Full config entry support with config flow and options flow"
-      evidence: "custom_components/wican/config_flow.py"
+      evidence: "custom_components/wican_eb/config_flow.py"
       
     - requirement: "Translation strings for all user-facing text"
       status: compliant
       notes: "Complete translations including entity names, config flow, and errors"
-      evidence: "custom_components/wican/translations/en.json"
+      evidence: "custom_components/wican_eb/translations/en.json"
       
     - requirement: "Device registry integration"
       status: compliant
       notes: "Proper device info with identifiers, connections, manufacturer, model, sw_version"
-      evidence: "custom_components/wican/entity.py:62-78"
+      evidence: "custom_components/wican_eb/entity.py:62-78"
       
     - requirement: "Entity registry integration"
       status: compliant
@@ -107,17 +107,17 @@ silver:
     - requirement: "DataUpdateCoordinator for state management"
       status: compliant
       notes: "WiCANDataUpdateCoordinator with push-based updates"
-      evidence: "custom_components/wican/coordinator.py"
+      evidence: "custom_components/wican_eb/coordinator.py"
       
     - requirement: "Proper error handling and logging"
       status: compliant
       notes: "Custom exception hierarchy, proper logging with lazy evaluation"
-      evidence: "custom_components/wican/exceptions.py, all logging uses %s formatting"
+      evidence: "custom_components/wican_eb/exceptions.py, all logging uses %s formatting"
       
     - requirement: "Documentation in manifest.json"
       status: compliant
       notes: "integration_type, iot_class, version, issue_tracker all specified"
-      evidence: "custom_components/wican/manifest.json"
+      evidence: "custom_components/wican_eb/manifest.json"
 
   assessment: passed
   notes: |
@@ -154,7 +154,7 @@ gold:
     - requirement: "Entities follow naming conventions"
       status: compliant
       notes: "All entities use translation_key, has_entity_name=True"
-      evidence: "custom_components/wican/attributes.py, entity.py"
+      evidence: "custom_components/wican_eb/attributes.py, entity.py"
       
     - requirement: "Device triggers/conditions/actions (if applicable)"
       status: not_applicable
@@ -163,7 +163,7 @@ gold:
     - requirement: "Config flow with discovery"
       status: compliant
       notes: "Zeroconf discovery with _wican._tcp.local service"
-      evidence: "custom_components/wican/config_flow.py:async_step_zeroconf"
+      evidence: "custom_components/wican_eb/config_flow.py:async_step_zeroconf"
       
     - requirement: "Entity availability tracking"
       status: compliant
@@ -173,7 +173,7 @@ gold:
     - requirement: "Reauthentication flow (if authentication needed)"
       status: compliant
       notes: "A device with its admin password on (firmware V6) answers 401; the flow exchanges the password for an app token and stores the token only. A device that shows another certificate than the kept one, or says its https is off, asks through the same flow"
-      evidence: "custom_components/wican/config_flow.py:async_step_reauth_confirm, async_step_certificate, async_step_certificate_off, tests/test_device_auth.py, tests/test_device_tls.py"
+      evidence: "custom_components/wican_eb/config_flow.py:async_step_reauth_confirm, async_step_certificate, async_step_certificate_off, tests/test_device_auth.py, tests/test_device_tls.py"
       
     - requirement: "Documentation (README, setup guide)"
       status: compliant
@@ -188,7 +188,7 @@ gold:
     - requirement: "Entity icons follow MDI guidelines"
       status: compliant
       notes: "Uses standard MDI icons appropriate for sensor types"
-      evidence: "custom_components/wican/attributes.py entity descriptions"
+      evidence: "custom_components/wican_eb/attributes.py entity descriptions"
 
   assessment: compliant
   notes: |
@@ -416,7 +416,7 @@ testing:
   quality_gates:
     - "pytest: 632 passed, coverage 97.1%"
     - "mypy --strict: 0 errors"
-    - "ruff: clean on custom_components/wican"
+    - "ruff: clean on custom_components/wican_eb"
 
 # ============================================================================
 # INTEGRATION CHARACTERISTICS

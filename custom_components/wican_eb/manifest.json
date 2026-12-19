@@ -1,6 +1,6 @@
 {
-  "domain": "wican",
-  "name": "MeatPi",
+  "domain": "wican_eb",
+  "name": "MeatPi Preconditioning",
   "after_dependencies": [
     "recorder",
     "http",

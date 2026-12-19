@@ -13,7 +13,7 @@ from homeassistant.exceptions import ConfigEntryError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
-from custom_components.wican.coordinator import MeatPiDataUpdateCoordinator
+from custom_components.wican_eb.coordinator import MeatPiDataUpdateCoordinator
 
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
@@ -30,7 +30,7 @@ async def test_coordinator_initialization(
 
     assert coordinator.config_entry == mock_config_entry
     # Coordinator name is the domain (lowercase)
-    assert coordinator.name == "wican"
+    assert coordinator.name == "wican_eb"
     # Fork: polls /check_status every 60 seconds.
     assert coordinator.update_interval == timedelta(seconds=60)
     # Data is None until first update
@@ -285,7 +285,7 @@ async def test_coordinator_first_device_id_acceptance(
     """Test coordinator accepts device_id on first webhook (no stored device_id)."""
     # Create config entry without device_id
     config_entry = MockConfigEntry(
-        domain="wican",
+        domain="wican_eb",
         data={
             "host": "wican_test.local",
             "webhook_id": "test_webhook_new",
@@ -382,7 +382,7 @@ async def test_coordinator_numeric_string_conversion_edge_cases(
     """Test coordinator handles numeric string edge cases."""
     from unittest.mock import patch
     from homeassistant.const import CONF_WEBHOOK_ID
-    from custom_components.wican.const import DOMAIN
+    from custom_components.wican_eb.const import DOMAIN
     from tests.conftest import MockConfigEntry
     
     entry = MockConfigEntry(
@@ -395,7 +395,7 @@ async def test_coordinator_numeric_string_conversion_edge_cases(
     )
     entry.add_to_hass(hass)
     
-    with patch("custom_components.wican._async_register_webhook_on_device", return_value=True):
+    with patch("custom_components.wican_eb._async_register_webhook_on_device", return_value=True):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     
@@ -432,7 +432,7 @@ async def test_rotating_payload_keys_are_capped(
     Regression (L2): coordinator._data merged every push key forever.
     Known keys keep refreshing; new ones stop at the cap.
     """
-    from custom_components.wican.const import MAX_COORDINATOR_KEYS
+    from custom_components.wican_eb.const import MAX_COORDINATOR_KEYS
 
     coordinator = MeatPiDataUpdateCoordinator(hass, mock_config_entry)
     await coordinator.async_config_entry_first_refresh()
@@ -454,7 +454,7 @@ async def test_rotating_payload_keys_are_capped(
 # Fork: /check_status polling.
 def _coordinator_for(hass: HomeAssistant, data: dict) -> MeatPiDataUpdateCoordinator:
     """Build a coordinator against a MockConfigEntry with the given data."""
-    from custom_components.wican.const import DOMAIN
+    from custom_components.wican_eb.const import DOMAIN
 
     entry = MockConfigEntry(domain=DOMAIN, data=data)
     entry.add_to_hass(hass)
@@ -584,7 +584,7 @@ async def test_staleness_timer_marks_device_offline_at_threshold(
     from datetime import timedelta
     from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
-    from custom_components.wican.const import CONF_POST_INTERVAL, DOMAIN
+    from custom_components.wican_eb.const import CONF_POST_INTERVAL, DOMAIN
 
     entry = MockConfigEntry(
         domain=DOMAIN,
@@ -636,7 +636,7 @@ async def test_staleness_timer_reschedules_on_post_interval_and_restore(
         mock_restore_cache,
     )
 
-    from custom_components.wican.const import CONF_POST_INTERVAL, DOMAIN
+    from custom_components.wican_eb.const import CONF_POST_INTERVAL, DOMAIN
 
     entry = MockConfigEntry(
         domain=DOMAIN,

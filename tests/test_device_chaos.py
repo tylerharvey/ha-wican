@@ -18,8 +18,8 @@ from unittest.mock import AsyncMock, patch
 from homeassistant.core import HomeAssistant
 import pytest
 
-from custom_components.wican.const import MAX_DYNAMIC_PID_SENSORS
-from custom_components.wican.sensor import DYNAMIC_PID_SENSORS
+from custom_components.wican_eb.const import MAX_DYNAMIC_PID_SENSORS
+from custom_components.wican_eb.sensor import DYNAMIC_PID_SENSORS
 from tests.device_sim import MeatPiDeviceSimulator
 
 # ===================================================================
@@ -391,7 +391,7 @@ async def test_pid_flood_is_capped(
     """A device inventing endless PID names cannot flood the registry."""
     await device.async_setup()
 
-    with patch("custom_components.wican.sensor.MAX_DYNAMIC_PID_SENSORS", 25):
+    with patch("custom_components.wican_eb.sensor.MAX_DYNAMIC_PID_SENSORS", 25):
         flood = {f"JUNK_{i:04d}": i for i in range(40)}
         resp = await device.push_and_settle(device.pids(flood))
         assert resp.status == HTTPStatus.NO_CONTENT
@@ -686,7 +686,7 @@ async def test_connection_flapping_coalesces_reregistrations(
         return True
 
     with patch(
-        "custom_components.wican._async_register_webhook_on_device",
+        "custom_components.wican_eb._async_register_webhook_on_device",
         AsyncMock(side_effect=_slow_register),
     ):
         # Three connection-info changes in quick succession.
@@ -741,7 +741,7 @@ async def test_cap_warning_resets_after_reload(
 ) -> None:
     """The one-time PID-cap warning can fire again after a reload."""
     await device.async_setup()
-    with patch("custom_components.wican.sensor.MAX_DYNAMIC_PID_SENSORS", 5):
+    with patch("custom_components.wican_eb.sensor.MAX_DYNAMIC_PID_SENSORS", 5):
         await device.push_and_settle(device.pids({f"A{i}": i for i in range(10)}))
         assert caplog.text.count("distinct PIDs") == 1
 

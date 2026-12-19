@@ -27,7 +27,7 @@ from homeassistant.const import CONF_WEBHOOK_ID
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
 
-from custom_components.wican.const import CONF_POST_INTERVAL, DOMAIN
+from custom_components.wican_eb.const import CONF_POST_INTERVAL, DOMAIN
 
 from tests.conftest import MockConfigEntry
 from tests.device_sim import MeatPiDeviceSimulator
@@ -353,11 +353,11 @@ async def _setup_entry_for_registration(hass: HomeAssistant) -> MockConfigEntry:
     entry.add_to_hass(hass)
     with (
         patch(
-            "custom_components.wican._async_register_webhook_on_device",
+            "custom_components.wican_eb._async_register_webhook_on_device",
             return_value=True,
         ),
         patch(
-            "custom_components.wican.async_update_params_from_github",
+            "custom_components.wican_eb.async_update_params_from_github",
             AsyncMock(return_value=False),
         ),
     ):
@@ -369,7 +369,7 @@ async def _setup_entry_for_registration(hass: HomeAssistant) -> MockConfigEntry:
 @pytest.mark.real_webhook_registration
 async def test_registration_retries_then_succeeds(hass: HomeAssistant) -> None:
     """A transient failure is retried and eventually succeeds."""
-    from custom_components.wican import _async_register_webhook_on_device
+    from custom_components.wican_eb import _async_register_webhook_on_device
 
     entry = await _setup_entry_for_registration(hass)
     calls: list[str] = []
@@ -383,8 +383,8 @@ async def test_registration_retries_then_succeeds(hass: HomeAssistant) -> None:
     session = Mock()
     session.post = AsyncMock(side_effect=fail_once_then_ok)
     with (
-        patch("custom_components.wican.async_get_clientsession", return_value=session),
-        patch("custom_components.wican.asyncio.sleep", AsyncMock()),
+        patch("custom_components.wican_eb.async_get_clientsession", return_value=session),
+        patch("custom_components.wican_eb.asyncio.sleep", AsyncMock()),
     ):
         result = await _async_register_webhook_on_device(hass, entry, max_retries=3)
     assert result is True
@@ -394,7 +394,7 @@ async def test_registration_retries_then_succeeds(hass: HomeAssistant) -> None:
 @pytest.mark.real_webhook_registration
 async def test_registration_failure_raises_repair(hass: HomeAssistant) -> None:
     """When registration exhausts retries, a repair issue is raised."""
-    from custom_components.wican import (
+    from custom_components.wican_eb import (
         _async_register_webhook_on_device,
         _webhook_repair_issue_id,
     )
@@ -403,8 +403,8 @@ async def test_registration_failure_raises_repair(hass: HomeAssistant) -> None:
     session = Mock()
     session.post = AsyncMock(side_effect=ClientError("refused"))
     with (
-        patch("custom_components.wican.async_get_clientsession", return_value=session),
-        patch("custom_components.wican.asyncio.sleep", AsyncMock()),
+        patch("custom_components.wican_eb.async_get_clientsession", return_value=session),
+        patch("custom_components.wican_eb.asyncio.sleep", AsyncMock()),
     ):
         result = await _async_register_webhook_on_device(hass, entry, max_retries=1)
     assert result is False
@@ -415,7 +415,7 @@ async def test_registration_failure_raises_repair(hass: HomeAssistant) -> None:
 @pytest.mark.real_webhook_registration
 async def test_registration_http_error_status(hass: HomeAssistant) -> None:
     """A device returning HTTP 500 to registration is treated as failure."""
-    from custom_components.wican import _async_register_webhook_on_device
+    from custom_components.wican_eb import _async_register_webhook_on_device
 
     entry = await _setup_entry_for_registration(hass)
     session = Mock()
@@ -423,8 +423,8 @@ async def test_registration_http_error_status(hass: HomeAssistant) -> None:
         return_value=_mock_session_response(HTTPStatus.INTERNAL_SERVER_ERROR, "err"),
     )
     with (
-        patch("custom_components.wican.async_get_clientsession", return_value=session),
-        patch("custom_components.wican.asyncio.sleep", AsyncMock()),
+        patch("custom_components.wican_eb.async_get_clientsession", return_value=session),
+        patch("custom_components.wican_eb.asyncio.sleep", AsyncMock()),
     ):
         result = await _async_register_webhook_on_device(hass, entry, max_retries=1)
     assert result is False
@@ -480,7 +480,7 @@ async def test_existing_tracker_entity_id_is_preserved(
     )
 
     with patch(
-        "custom_components.wican._async_register_webhook_on_device",
+        "custom_components.wican_eb._async_register_webhook_on_device",
         return_value=True,
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)
@@ -532,7 +532,7 @@ async def test_existing_install_new_entity_is_title_consistent(
     )
 
     with patch(
-        "custom_components.wican._async_register_webhook_on_device",
+        "custom_components.wican_eb._async_register_webhook_on_device",
         return_value=True,
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)

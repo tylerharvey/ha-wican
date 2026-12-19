@@ -11,15 +11,15 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 from homeassistant.core import HomeAssistant
 
-from custom_components.wican import (
+from custom_components.wican_eb import (
     _async_probe_capabilities,
     _async_request_capability_probe,
     _device_api_base_urls,
 )
-from custom_components.wican.api import LEGACY_CAPABILITIES, DeviceCapabilities
-from custom_components.wican.button import async_setup_entry as button_setup
-from custom_components.wican.const import API_LEVEL_V6
-from custom_components.wican.models import MeatPiRuntimeData
+from custom_components.wican_eb.api import LEGACY_CAPABILITIES, DeviceCapabilities
+from custom_components.wican_eb.button import async_setup_entry as button_setup
+from custom_components.wican_eb.const import API_LEVEL_V6
+from custom_components.wican_eb.models import MeatPiRuntimeData
 
 
 def _entry(**data: object) -> MagicMock:
@@ -87,7 +87,7 @@ async def test_probe_requests_coalesce(hass: HomeAssistant) -> None:
     entry.runtime_data.probe_running = True
 
     with patch(
-        "custom_components.wican._async_probe_capabilities",
+        "custom_components.wican_eb._async_probe_capabilities",
     ) as probe:
         await _async_request_capability_probe(hass, entry)
 
@@ -99,7 +99,7 @@ async def test_probe_skipped_without_address(hass: HomeAssistant) -> None:
     """No known device address means no probe attempt (and no crash)."""
     entry = _entry()
 
-    with patch("custom_components.wican.MeatPiApiClient") as client_cls:
+    with patch("custom_components.wican_eb.MeatPiApiClient") as client_cls:
         await _async_probe_capabilities(hass, entry)
 
     client_cls.assert_not_called()
@@ -115,7 +115,7 @@ async def test_probe_unexpected_error_contained(hass: HomeAssistant) -> None:
     entry = _entry(host="http://stored.local")
     entry.runtime_data.probe_successful = True
 
-    with patch("custom_components.wican.MeatPiApiClient") as client_cls:
+    with patch("custom_components.wican_eb.MeatPiApiClient") as client_cls:
         client_cls.return_value = AsyncMock()
         client_cls.return_value.async_probe.side_effect = RuntimeError("boom")
         await _async_probe_capabilities(hass, entry)
@@ -134,7 +134,7 @@ async def test_probe_result_dropped_after_unload(hass: HomeAssistant) -> None:
         del entry.runtime_data
         return DeviceCapabilities(api_level=API_LEVEL_V6)
 
-    with patch("custom_components.wican.MeatPiApiClient") as client_cls:
+    with patch("custom_components.wican_eb.MeatPiApiClient") as client_cls:
         client_cls.return_value = AsyncMock()
         client_cls.return_value.async_probe.side_effect = _probe_and_unload
         await _async_probe_capabilities(hass, entry)

@@ -10,17 +10,17 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 import pytest
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
-from custom_components.wican.api import (
+from custom_components.wican_eb.api import (
     LEGACY_CAPABILITIES,
     DeviceCapabilities,
     MeatPiApiClient,
 )
-from custom_components.wican.const import (
+from custom_components.wican_eb.const import (
     API_LEVEL_LEGACY,
     API_LEVEL_V6,
     MAX_API_COMPONENTS,
 )
-from custom_components.wican.exceptions import MeatPiApiError
+from custom_components.wican_eb.exceptions import MeatPiApiError
 
 BASE_URL = "http://wican_test.local:80"
 
@@ -314,7 +314,7 @@ async def test_oversized_chunked_response_rejected(
     rejected. The read now streams and aborts at the first byte past
     the cap.
     """
-    from custom_components.wican.const import MAX_API_RESPONSE_BYTES
+    from custom_components.wican_eb.const import MAX_API_RESPONSE_BYTES
 
     aioclient_mock.get(
         f"{BASE_URL}/api/fs/list",

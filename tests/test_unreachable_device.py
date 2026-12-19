@@ -29,7 +29,7 @@ from typing import TYPE_CHECKING, Any
 from homeassistant.helpers import issue_registry as ir
 import pytest
 
-from custom_components.wican.const import CONF_POST_INTERVAL, DOMAIN
+from custom_components.wican_eb.const import CONF_POST_INTERVAL, DOMAIN
 from tests.device_sim import MeatPiDeviceSimulator
 
 if TYPE_CHECKING:

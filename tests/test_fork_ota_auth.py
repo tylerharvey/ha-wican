@@ -23,7 +23,7 @@ from homeassistant.exceptions import HomeAssistantError
 import pytest
 from yarl import URL
 
-from custom_components.wican.update import MeatPiUpdateEntity
+from custom_components.wican_eb.update import MeatPiUpdateEntity
 
 from .test_device_tls import (
     PASSWORD,

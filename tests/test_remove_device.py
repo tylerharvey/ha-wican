@@ -12,8 +12,8 @@ from homeassistant.helpers import (
 )
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.wican import async_remove_config_entry_device
-from custom_components.wican.const import DOMAIN
+from custom_components.wican_eb import async_remove_config_entry_device
+from custom_components.wican_eb.const import DOMAIN
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -81,7 +81,7 @@ async def test_entry_id_device_protected_until_device_id_known(
 async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     """Set the entry up, its device out of reach."""
     with patch(
-        "custom_components.wican._async_register_webhook_on_device",
+        "custom_components.wican_eb._async_register_webhook_on_device",
         return_value=True,
     ):
         assert await hass.config_entries.async_setup(entry.entry_id)

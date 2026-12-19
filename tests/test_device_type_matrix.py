@@ -19,8 +19,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 import pytest
 
-from custom_components.wican.const import CONF_DEVICE_TYPE, MAX_API_COMPONENTS
-from custom_components.wican.devices import (
+from custom_components.wican_eb.const import CONF_DEVICE_TYPE, MAX_API_COMPONENTS
+from custom_components.wican_eb.devices import (
     DEVICE_TYPE_ESPNETLINK,
     DEVICE_TYPE_GENERIC,
     DEVICE_TYPE_WICAN,

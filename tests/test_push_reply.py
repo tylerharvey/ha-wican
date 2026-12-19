@@ -30,13 +30,13 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.network import NoURLAvailableError
 import pytest
 
-from custom_components.wican import (
+from custom_components.wican_eb import (
     _async_request_webhook_registration,
     _build_webhook_payload,
     _reported_webhook_rev,
     _webhook_revision,
 )
-from custom_components.wican.const import (
+from custom_components.wican_eb.const import (
     CONF_POST_INTERVAL,
     CONF_READS_PUSH_REPLY,
     DOMAIN,
@@ -44,7 +44,7 @@ from custom_components.wican.const import (
     PUSH_REPLY_REPEAT_INTERVAL,
     REGISTRATION_RETRY_INTERVAL,
 )
-from custom_components.wican.diagnostics import async_get_config_entry_diagnostics
+from custom_components.wican_eb.diagnostics import async_get_config_entry_diagnostics
 from tests.device_sim import MeatPiDeviceSimulator
 
 if TYPE_CHECKING:
@@ -61,9 +61,9 @@ pytestmark = [
 ]
 
 REGISTRATION = ("POST", "/api/webhook")
-REGISTER = "custom_components.wican._async_register_webhook_on_device"
-BUILD = "custom_components.wican._build_webhook_payload"
-LOGGER = "custom_components.wican"
+REGISTER = "custom_components.wican_eb._async_register_webhook_on_device"
+BUILD = "custom_components.wican_eb._build_webhook_payload"
+LOGGER = "custom_components.wican_eb"
 
 
 async def _device(

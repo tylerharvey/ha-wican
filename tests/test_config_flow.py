@@ -14,7 +14,7 @@ from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 from homeassistant.const import CONF_NAME, CONF_WEBHOOK_ID
 
-from custom_components.wican.const import DOMAIN
+from custom_components.wican_eb.const import DOMAIN
 
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -114,7 +114,7 @@ async def test_zeroconf_flow_success(
             return_value=True,
         ),
         patch(
-            "custom_components.wican._async_register_webhook_on_device",
+            "custom_components.wican_eb._async_register_webhook_on_device",
             return_value=True,
         ),
     ):
@@ -234,7 +234,7 @@ async def test_zeroconf_during_onboarding(
             return_value=False,
         ),
         patch(
-            "custom_components.wican._async_register_webhook_on_device",
+            "custom_components.wican_eb._async_register_webhook_on_device",
             return_value=True,
         ),
     ):
@@ -346,7 +346,7 @@ async def test_config_flow_user_manual_entry_with_optional_host(
     # Submit with both mdns and optional host. The created entry is set up
     # for real, so keep its device registration off the network.
     with patch(
-        "custom_components.wican._async_register_webhook_on_device",
+        "custom_components.wican_eb._async_register_webhook_on_device",
         return_value=True,
     ):
         result = await hass.config_entries.flow.async_configure(
@@ -471,11 +471,11 @@ async def test_zeroconf_confirm_webhook_url_exception(
     # registration off the network.
     with (
         patch(
-            "custom_components.wican.config_flow.resolve_webhook_url",
+            "custom_components.wican_eb.config_flow.resolve_webhook_url",
             return_value="http://192.168.1.10:8123/api/webhook/test_webhook_id",
         ),
         patch(
-            "custom_components.wican._async_register_webhook_on_device",
+            "custom_components.wican_eb._async_register_webhook_on_device",
             return_value=True,
         ),
     ):
@@ -635,7 +635,7 @@ async def test_format_http_url_empty_string(
     hass: HomeAssistant,
 ) -> None:
     """Test _format_http_url with empty string (line 219)."""
-    from custom_components.wican.config_flow import _format_http_url
+    from custom_components.wican_eb.config_flow import _format_http_url
     
     result = _format_http_url("   ", 80)
     assert result is None
@@ -645,7 +645,7 @@ async def test_format_http_url_with_existing_http(
     hass: HomeAssistant,
 ) -> None:
     """Test _format_http_url with existing http:// (line 223)."""
-    from custom_components.wican.config_flow import _format_http_url
+    from custom_components.wican_eb.config_flow import _format_http_url
     
     result = _format_http_url("http://example.com:8080", 80)
     assert result == "http://example.com:8080"
@@ -655,7 +655,7 @@ async def test_format_http_url_with_existing_https(
     hass: HomeAssistant,
 ) -> None:
     """Test _format_http_url with existing https:// (line 223)."""
-    from custom_components.wican.config_flow import _format_http_url
+    from custom_components.wican_eb.config_flow import _format_http_url
     
     result = _format_http_url("https://example.com", 443)
     assert result == "https://example.com"
@@ -665,7 +665,7 @@ async def test_format_http_url_with_port_none(
     hass: HomeAssistant,
 ) -> None:
     """Test _format_http_url with None port (yarl handles this gracefully)."""
-    from custom_components.wican.config_flow import _format_http_url
+    from custom_components.wican_eb.config_flow import _format_http_url
     
     # None port is valid for yarl URL.build
     result = _format_http_url("example.com", None)
@@ -676,7 +676,7 @@ async def test_string_ip_none(
     hass: HomeAssistant,
 ) -> None:
     """Test _string_ip with None input (line 243)."""
-    from custom_components.wican.config_flow import _string_ip
+    from custom_components.wican_eb.config_flow import _string_ip
 
     result = _string_ip(None)
     assert result is None
@@ -684,14 +684,14 @@ async def test_string_ip_none(
 
 async def test_format_http_url_none_input(hass: HomeAssistant) -> None:
     """_format_http_url returns None for a None address."""
-    from custom_components.wican.config_flow import _format_http_url
+    from custom_components.wican_eb.config_flow import _format_http_url
 
     assert _format_http_url(None, 80) is None
 
 
 async def test_format_http_url_invalid_host(hass: HomeAssistant) -> None:
     """_format_http_url returns None when URL.build rejects the host."""
-    from custom_components.wican.config_flow import _format_http_url
+    from custom_components.wican_eb.config_flow import _format_http_url
 
     # A space in the host makes yarl raise ValueError -> None.
     assert _format_http_url("a b", 80) is None
@@ -801,7 +801,7 @@ async def test_reconfigure_flow(
     assert result["step_id"] == "reconfigure"
 
     with patch(
-        "custom_components.wican.async_setup_entry",
+        "custom_components.wican_eb.async_setup_entry",
         return_value=True,
     ):
         result2 = await hass.config_entries.flow.async_configure(
@@ -838,7 +838,7 @@ async def test_user_flow_no_url_available_aborts_cleanly(
     )
 
     with patch(
-        "custom_components.wican.config_flow.resolve_webhook_url",
+        "custom_components.wican_eb.config_flow.resolve_webhook_url",
         side_effect=NoURLAvailableError,
     ):
         result2 = await hass.config_entries.flow.async_configure(
@@ -875,7 +875,7 @@ async def test_zeroconf_confirm_no_url_available_aborts_cleanly(
     assert result["type"] == FlowResultType.FORM
 
     with patch(
-        "custom_components.wican.config_flow.resolve_webhook_url",
+        "custom_components.wican_eb.config_flow.resolve_webhook_url",
         side_effect=NoURLAvailableError,
     ):
         result2 = await hass.config_entries.flow.async_configure(
@@ -917,7 +917,7 @@ async def test_user_flow_server_with_ssl(
     _server_with_ssl(hass)
 
     with patch(
-        "custom_components.wican._async_register_webhook_on_device",
+        "custom_components.wican_eb._async_register_webhook_on_device",
         return_value=True,
     ):
         result2 = await hass.config_entries.flow.async_configure(
@@ -959,7 +959,7 @@ async def test_zeroconf_confirm_server_with_ssl(
     _server_with_ssl(hass)
 
     with patch(
-        "custom_components.wican._async_register_webhook_on_device",
+        "custom_components.wican_eb._async_register_webhook_on_device",
         return_value=True,
     ):
         result2 = await hass.config_entries.flow.async_configure(
@@ -1011,7 +1011,7 @@ async def test_zeroconf_adopts_existing_manual_entry(
     # Adoption schedules a reload of the manual entry: let it finish, with
     # the device registration kept off the network.
     with patch(
-        "custom_components.wican._async_register_webhook_on_device",
+        "custom_components.wican_eb._async_register_webhook_on_device",
         return_value=True,
     ):
         result = await hass.config_entries.flow.async_init(
@@ -1078,7 +1078,7 @@ async def test_reconfigure_reloads_without_reload_helper(
     result = await entry.start_reconfigure_flow(hass)
     with (
         patch(
-            "custom_components.wican._async_register_webhook_on_device",
+            "custom_components.wican_eb._async_register_webhook_on_device",
             return_value=True,
         ) as register,
         patch("homeassistant.config_entries.report_usage") as report_usage,
@@ -1130,7 +1130,7 @@ async def test_zeroconf_rediscovery_reloads_without_reload_helper(
 
     with (
         patch(
-            "custom_components.wican._async_register_webhook_on_device",
+            "custom_components.wican_eb._async_register_webhook_on_device",
             return_value=True,
         ),
         patch("homeassistant.config_entries.report_usage") as report_usage,
@@ -1244,7 +1244,7 @@ async def test_dhcp_unknown_device_does_not_onboard(hass: HomeAssistant) -> None
 
 async def test_address_tokens_keep_what_is_no_url(hass: HomeAssistant) -> None:
     """An address yarl cannot parse is compared as it was typed."""
-    from custom_components.wican.config_flow import _address_tokens
+    from custom_components.wican_eb.config_flow import _address_tokens
 
     # An unclosed IPv6 bracket makes yarl raise ValueError.
     assert _address_tokens("http://[::1") == {"http://[::1"}
@@ -1252,7 +1252,7 @@ async def test_address_tokens_keep_what_is_no_url(hass: HomeAssistant) -> None:
 
 async def test_no_address_matches_no_entry(hass: HomeAssistant) -> None:
     """Without an address to compare, no entry is matched and none refreshed."""
-    from custom_components.wican.config_flow import ConfigFlow
+    from custom_components.wican_eb.config_flow import ConfigFlow
 
     flow = ConfigFlow()
     flow.hass = hass
@@ -1284,7 +1284,7 @@ async def test_zeroconf_meatpi_service_with_unknown_type_is_generic(
             return_value=True,
         ),
         patch(
-            "custom_components.wican._async_register_webhook_on_device",
+            "custom_components.wican_eb._async_register_webhook_on_device",
             return_value=True,
         ),
     ):

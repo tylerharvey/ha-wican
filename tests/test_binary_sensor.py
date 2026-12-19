@@ -16,8 +16,8 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import entity_registry as er
 
-from custom_components.wican import param_loader
-from custom_components.wican.const import DOMAIN
+from custom_components.wican_eb import param_loader
+from custom_components.wican_eb.const import DOMAIN
 
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
@@ -159,9 +159,9 @@ async def test_binary_sensor_state_restoration(
     mock_config_entry.add_to_hass(hass)
     
     with patch(
-        "custom_components.wican.async_get_clientsession"
+        "custom_components.wican_eb.async_get_clientsession"
     ), patch(
-        "custom_components.wican.MeatPiDataUpdateCoordinator.async_config_entry_first_refresh"
+        "custom_components.wican_eb.MeatPiDataUpdateCoordinator.async_config_entry_first_refresh"
     ):
         assert await hass.config_entries.async_setup(mock_config_entry.entry_id)
         await hass.async_block_till_done()
@@ -178,7 +178,7 @@ async def test_binary_sensor_state_restoration(
 
 def test_is_true_status_with_non_string():
     """Test is_true_status with non-string values."""
-    from custom_components.wican.binary_sensor import is_true_status
+    from custom_components.wican_eb.binary_sensor import is_true_status
     
     # Test with integers
     assert is_true_status(1) is True
@@ -202,7 +202,7 @@ def test_is_true_status_car_power_state_names():
     Firmware before wicant-i-precondition PR 136 sends "Ready" / "Not Ready";
     from that PR on, can_ready_state names every power state.
     """
-    from custom_components.wican.binary_sensor import is_true_status
+    from custom_components.wican_eb.binary_sensor import is_true_status
 
     assert is_true_status("Ready") is True
     for state in (
@@ -244,7 +244,7 @@ async def test_binary_sensor_none_checks(hass: HomeAssistant, hass_client) -> No
     """Test binary sensor handles None data gracefully."""
     from unittest.mock import patch
     from homeassistant.const import CONF_WEBHOOK_ID
-    from custom_components.wican.const import DOMAIN
+    from custom_components.wican_eb.const import DOMAIN
     from tests.conftest import MockConfigEntry
     
     entry = MockConfigEntry(
@@ -257,7 +257,7 @@ async def test_binary_sensor_none_checks(hass: HomeAssistant, hass_client) -> No
     )
     entry.add_to_hass(hass)
     
-    with patch("custom_components.wican._async_register_webhook_on_device", return_value=True):
+    with patch("custom_components.wican_eb._async_register_webhook_on_device", return_value=True):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     
@@ -349,7 +349,7 @@ async def test_binary_sensor_restore_ignores_non_boolean_states(
 )
 def test_pid_value_to_is_on(raw_value, expected) -> None:
     """Binary PID value parsing handles scalars and rejects unusable inputs."""
-    from custom_components.wican.binary_sensor import pid_value_to_is_on
+    from custom_components.wican_eb.binary_sensor import pid_value_to_is_on
 
     assert pid_value_to_is_on(raw_value) is expected
 
@@ -365,7 +365,7 @@ async def test_dynamic_binary_sensor_pids_lifecycle(
     from homeassistant.helpers.dispatcher import async_dispatcher_send
     from pytest_homeassistant_custom_component.common import mock_restore_cache
 
-    from custom_components.wican.const import CONF_KEEP_LAST_VALUES
+    from custom_components.wican_eb.const import CONF_KEEP_LAST_VALUES
 
     mock_config_entry.add_to_hass(hass)
     # Seed a stale sensor-platform twin as an upgrade from an earlier release.
@@ -523,14 +523,14 @@ async def test_dynamic_binary_sensor_pids_edge_cases(
     mock_config_entry: MockConfigEntry,
 ) -> None:
     """Covers non-OBD skipping, cap enforcement, and direct callback edge cases."""
-    from custom_components.wican.binary_sensor import (
+    from custom_components.wican_eb.binary_sensor import (
         DYNAMIC_PID_BINARY_SENSORS,
         MeatPiPidBinarySensorEntity,
         _build_pid_binary_description,
     )
-    from custom_components.wican.const import CONF_DEVICE_TYPE
-    from custom_components.wican.devices import DEVICE_TYPE_ESPNETLINK
-    from custom_components.wican.pid_config import KNOWN_PID_KEYS
+    from custom_components.wican_eb.const import CONF_DEVICE_TYPE
+    from custom_components.wican_eb.devices import DEVICE_TYPE_ESPNETLINK
+    from custom_components.wican_eb.pid_config import KNOWN_PID_KEYS
 
     # Non-OBD product skips dynamic binary PID setup.
     netlink = MockConfigEntry(
@@ -558,7 +558,7 @@ async def test_dynamic_binary_sensor_pids_edge_cases(
         unique_id="capped_bin_test",
     )
     capped.add_to_hass(hass)
-    with patch("custom_components.wican.pid_config.MAX_DYNAMIC_PID_SENSORS", 1):
+    with patch("custom_components.wican_eb.pid_config.MAX_DYNAMIC_PID_SENSORS", 1):
         assert await hass.config_entries.async_setup(capped.entry_id)
         await hass.async_block_till_done()
         assert len(KNOWN_PID_KEYS[capped.entry_id]) == 1
@@ -616,7 +616,7 @@ async def test_a_name_that_is_no_longer_on_off_gets_its_sensor_back(
     with (
         patch.dict(param_loader._PARAMS, {"CHARGING": charging}),  # noqa: SLF001
         patch(
-            "custom_components.wican.async_update_params_from_github",
+            "custom_components.wican_eb.async_update_params_from_github",
             return_value=None,
         ),
     ):

@@ -22,12 +22,12 @@ from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 from homeassistant.setup import async_setup_component
 import pytest
 
-from custom_components.wican.const import (
+from custom_components.wican_eb.const import (
     DOMAIN,
     MAX_REMOVED_WEBHOOKS,
     REMOVED_WEBHOOKS_STORAGE_KEY,
 )
-from custom_components.wican.removed_webhooks import (
+from custom_components.wican_eb.removed_webhooks import (
     REMOVED_WEBHOOK_REPLY,
     async_get_removed_webhooks,
 )
@@ -41,8 +41,8 @@ pytestmark = [
     pytest.mark.real_webhook_registration,
 ]
 
-LOGGER = "custom_components.wican"
-RESTART = "wican_removed_webhooks"
+LOGGER = "custom_components.wican_eb"
+RESTART = "wican_eb_removed_webhooks"
 
 
 async def _device(
@@ -300,7 +300,7 @@ async def test_storage_that_fails_is_survived(
 ) -> None:
     """No list on a read error; on a write error the id answers until a restart."""
     assert await async_setup_component(hass, "webhook", {})
-    store = "custom_components.wican.removed_webhooks.Store"
+    store = "custom_components.wican_eb.removed_webhooks.Store"
 
     with patch(f"{store}.async_load", side_effect=OSError("read")):
         removed = await async_get_removed_webhooks(hass)

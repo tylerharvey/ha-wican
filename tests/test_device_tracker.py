@@ -12,13 +12,13 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.wican.const import (
+from custom_components.wican_eb.const import (
     CONF_DEVICE_TYPE,
     CONF_HAS_REPORTED_GPS,
     DOMAIN,
 )
-from custom_components.wican.device_tracker import MeatPiDeviceTrackerEntity
-from custom_components.wican.devices import (
+from custom_components.wican_eb.device_tracker import MeatPiDeviceTrackerEntity
+from custom_components.wican_eb.devices import (
     DEVICE_TYPE_ESPNETLINK,
     DEVICE_TYPE_GENERIC,
     DEVICE_TYPE_WICAN,
@@ -317,7 +317,7 @@ async def test_device_tracker_gps_restoration_value_errors(
 ) -> None:
     """Test device tracker GPS restoration handles ValueError/TypeError."""
     from unittest.mock import Mock
-    from custom_components.wican.device_tracker import MeatPiDeviceTrackerEntity
+    from custom_components.wican_eb.device_tracker import MeatPiDeviceTrackerEntity
     
     gps_config_entry.add_to_hass(hass)
     await hass.config_entries.async_setup(gps_config_entry.entry_id)
@@ -427,7 +427,7 @@ async def test_tracker_device_info_matches_shared_entity_info(
     entry = init_integration
     profile = entry.runtime_data.device_profile
 
-    from custom_components.wican.device_tracker import MeatPiDeviceTrackerEntity
+    from custom_components.wican_eb.device_tracker import MeatPiDeviceTrackerEntity
 
     tracker_info = MeatPiDeviceTrackerEntity(entry).device_info
 
@@ -436,7 +436,7 @@ async def test_tracker_device_info_matches_shared_entity_info(
         entry.data.get("hw_version") or profile.model
     )
     assert tracker_info["identifiers"] == {
-        ("wican", entry.data.get("device_id") or entry.entry_id),
+        ("wican_eb", entry.data.get("device_id") or entry.entry_id),
     }
 
 
@@ -480,7 +480,7 @@ async def test_device_has_its_mac_address_and_serial_number_once_known(
     )
     entry.add_to_hass(hass)
     with patch(
-        "custom_components.wican._async_register_webhook_on_device",
+        "custom_components.wican_eb._async_register_webhook_on_device",
         return_value=True,
     ):
         await hass.config_entries.async_setup(entry.entry_id)
@@ -513,7 +513,7 @@ async def test_device_tracker_restore_rejects_out_of_range_coordinates(
     """
     from unittest.mock import Mock, patch
 
-    from custom_components.wican.device_tracker import MeatPiDeviceTrackerEntity
+    from custom_components.wican_eb.device_tracker import MeatPiDeviceTrackerEntity
 
     mock_config_entry.add_to_hass(hass)
     await hass.config_entries.async_setup(mock_config_entry.entry_id)
@@ -538,7 +538,7 @@ async def test_device_tracker_restore_accepts_valid_coordinates(
     """A sane restored location comes back."""
     from unittest.mock import Mock, patch
 
-    from custom_components.wican.device_tracker import MeatPiDeviceTrackerEntity
+    from custom_components.wican_eb.device_tracker import MeatPiDeviceTrackerEntity
 
     mock_config_entry.add_to_hass(hass)
     await hass.config_entries.async_setup(mock_config_entry.entry_id)

@@ -28,14 +28,14 @@ from pytest_homeassistant_custom_component.components.recorder.common import (
     async_wait_recording_done,
 )
 
-from custom_components.wican.api import LogExportPage, MeatPiApiClient
-from custom_components.wican.binary_sensor import pid_value_to_is_on
-from custom_components.wican.catalog import (
+from custom_components.wican_eb.api import LogExportPage, MeatPiApiClient
+from custom_components.wican_eb.binary_sensor import pid_value_to_is_on
+from custom_components.wican_eb.catalog import (
     IntegrationPolicy,
     integration_policy,
     parse_integration_policy,
 )
-from custom_components.wican.const import (
+from custom_components.wican_eb.const import (
     CONF_HISTORY_STATES,
     CONF_HISTORY_STATES_STEP,
     DEFAULT_HISTORY_STATES_STEP,
@@ -47,8 +47,8 @@ from custom_components.wican.const import (
     HISTORY_TRIGGER_PUSH,
     MAX_HISTORY_STATES_STEP,
 )
-from custom_components.wican.exceptions import MeatPiApiError
-from custom_components.wican.history import (
+from custom_components.wican_eb.exceptions import MeatPiApiError
+from custom_components.wican_eb.history import (
     HistorySync,
     HistorySyncResult,
     aggregate_rows,
@@ -57,7 +57,7 @@ from custom_components.wican.history import (
     normalize_row,
     open_hour,
 )
-from custom_components.wican.history_states import (
+from custom_components.wican_eb.history_states import (
     StateFillResult,
     StateSeries,
     async_fill_states,
@@ -69,7 +69,7 @@ from custom_components.wican.history_states import (
     select_states,
     thin,
 )
-from custom_components.wican.history_units import unit_converter
+from custom_components.wican_eb.history_units import unit_converter
 
 if TYPE_CHECKING:
     from freezegun.api import FrozenDateTimeFactory
@@ -96,20 +96,20 @@ def auto_enable_custom_integrations(
 def mock_recorder_calls():
     """Mock the recorder touchpoints of the statistics import."""
     with (
-        patch("custom_components.wican.history.get_instance") as instance,
+        patch("custom_components.wican_eb.history.get_instance") as instance,
         patch(
-            "custom_components.wican.history.statistics_during_period",
+            "custom_components.wican_eb.history.statistics_during_period",
             return_value={},
         ) as during,
         patch(
-            "custom_components.wican.history.get_metadata", return_value={},
+            "custom_components.wican_eb.history.get_metadata", return_value={},
         ) as metadata,
         patch(
-            "custom_components.wican.history.async_import_statistics",
+            "custom_components.wican_eb.history.async_import_statistics",
         ) as import_stats,
         # the History fill has its own tests below, against a real recorder
         patch(
-            "custom_components.wican.history.async_fill_states",
+            "custom_components.wican_eb.history.async_fill_states",
             AsyncMock(return_value=StateFillResult()),
         ) as fill,
     ):
@@ -136,7 +136,7 @@ async def _entry(
         mock_config_entry, data={**mock_config_entry.data, "config": config},
     )
     with patch(
-        "custom_components.wican._async_register_webhook_on_device", return_value=True,
+        "custom_components.wican_eb._async_register_webhook_on_device", return_value=True,
     ):
         await hass.config_entries.async_setup(mock_config_entry.entry_id)
         await hass.async_block_till_done()
@@ -550,7 +550,7 @@ async def test_a_run_that_did_not_reach_the_device_does_not_hold_the_next_one(
     mock_recorder_calls: dict[str, MagicMock],
 ) -> None:
     """Asleep at the follow-up: the push of its next wake is read at once."""
-    from custom_components.wican import _async_request_history_sync  # noqa: PLC0415
+    from custom_components.wican_eb import _async_request_history_sync  # noqa: PLC0415
 
     entry = await _entry(hass, mock_config_entry, pids={"SOC": ("%", "%")})
     entry.runtime_data.last_history_sync = 12345.0
@@ -575,11 +575,11 @@ async def test_a_return_is_not_dropped_because_the_hours_follow_up_is_booked(
     """Inside the window after a run: booked for its end, the hour's follow-up or not."""
     import time as _time  # noqa: PLC0415
 
-    from custom_components.wican import (  # noqa: PLC0415
+    from custom_components.wican_eb import (  # noqa: PLC0415
         _schedule_history_followup,
         _schedule_history_sync,
     )
-    from custom_components.wican.const import HISTORY_SYNC_MIN_INTERVAL  # noqa: PLC0415
+    from custom_components.wican_eb.const import HISTORY_SYNC_MIN_INTERVAL  # noqa: PLC0415
 
     entry = await _entry(hass, mock_config_entry, pids={"SOC": ("%", "%")})
     runtime = entry.runtime_data
@@ -938,7 +938,7 @@ async def test_a_recorder_that_refuses_is_contained(
     await async_wait_recording_done(hass)
     start = now.timestamp() - 3600
     with patch(
-        "custom_components.wican.history_states.session_scope",
+        "custom_components.wican_eb.history_states.session_scope",
         side_effect=RuntimeError("database is locked"),
     ):
         result = await async_fill_states(
@@ -1053,7 +1053,7 @@ async def test_a_drive_shows_when_the_car_charged(
     entry.runtime_data.api.async_export_log_rows = _one_page(drive)
 
     with patch(
-        "custom_components.wican.history.async_import_statistics",
+        "custom_components.wican_eb.history.async_import_statistics",
     ) as import_stats:
         result = await async_sync_history(hass, entry)
 
@@ -1090,7 +1090,7 @@ async def test_a_run_over_its_cap_says_so(
     await async_wait_recording_done(hass)
     start = now.timestamp() - 3600
     points = [(start + 10.0 * index, 30.0 + index) for index in range(40)]
-    with patch("custom_components.wican.history_states.HISTORY_STATES_MAX_PER_RUN", 20):
+    with patch("custom_components.wican_eb.history_states.HISTORY_STATES_MAX_PER_RUN", 20):
         result = await async_fill_states(
             hass,
             enabled=True,

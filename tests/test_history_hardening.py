@@ -11,11 +11,11 @@ from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
-from custom_components.wican.api import LogExportPage, MeatPiApiClient
-from custom_components.wican.const import DOMAIN
-from custom_components.wican.diagnostics import async_get_config_entry_diagnostics
-from custom_components.wican.exceptions import MeatPiApiError
-from custom_components.wican.history import (
+from custom_components.wican_eb.api import LogExportPage, MeatPiApiClient
+from custom_components.wican_eb.const import DOMAIN
+from custom_components.wican_eb.diagnostics import async_get_config_entry_diagnostics
+from custom_components.wican_eb.exceptions import MeatPiApiError
+from custom_components.wican_eb.history import (
     HistorySyncResult,
     aggregate_rows,
     async_sync_history,
@@ -37,7 +37,7 @@ def test_aggregate_row_cap_defers_remainder() -> None:
     """
     result = HistorySyncResult()
     rows = [{"ts": H1 + i, "name": "SOC", "value": i} for i in range(10)]
-    with patch("custom_components.wican.history.HISTORY_MAX_ROWS_PER_SYNC", 3):
+    with patch("custom_components.wican_eb.history.HISTORY_MAX_ROWS_PER_SYNC", 3):
         buckets = aggregate_rows(rows, since=0, now_ts=NOW, result=result)
     assert buckets == {}
     assert result.rows_used == 3
@@ -63,7 +63,7 @@ async def test_export_pagination_follows_cursor(
         ],
     )
 
-    with patch("custom_components.wican.history.HISTORY_EXPORT_PAGE_ROWS", page_rows):
+    with patch("custom_components.wican_eb.history.HISTORY_EXPORT_PAGE_ROWS", page_rows):
         result = await async_sync_history(hass, entry)
 
     assert api.async_export_log_rows.await_count == 2
@@ -135,8 +135,8 @@ async def test_export_row_cap_stops_pagination(
     )
 
     with (
-        patch("custom_components.wican.history.HISTORY_EXPORT_PAGE_ROWS", 3),
-        patch("custom_components.wican.history.HISTORY_MAX_ROWS_PER_SYNC", 5),
+        patch("custom_components.wican_eb.history.HISTORY_EXPORT_PAGE_ROWS", 3),
+        patch("custom_components.wican_eb.history.HISTORY_MAX_ROWS_PER_SYNC", 5),
     ):
         await async_sync_history(hass, entry)
 

@@ -35,7 +35,7 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import (
 )
 from yarl import URL
 
-from custom_components.wican.const import (
+from custom_components.wican_eb.const import (
     CONF_POST_INTERVAL,
     CONF_TLS_FINGERPRINT,
     DOMAIN,
@@ -1280,7 +1280,7 @@ class MeatPiDeviceSimulator:
             return self.entry
 
         with patch(
-            "custom_components.wican._async_register_webhook_on_device",
+            "custom_components.wican_eb._async_register_webhook_on_device",
             return_value=register_result,
         ):
             assert await self.hass.config_entries.async_setup(self.entry.entry_id)
@@ -1291,7 +1291,7 @@ class MeatPiDeviceSimulator:
         """Reload the config entry (device keeps pushing afterwards)."""
         assert self.entry is not None
         with patch(
-            "custom_components.wican._async_register_webhook_on_device",
+            "custom_components.wican_eb._async_register_webhook_on_device",
             return_value=True,
         ):
             assert await self.hass.config_entries.async_reload(self.entry.entry_id)

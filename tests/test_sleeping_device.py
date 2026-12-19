@@ -35,7 +35,7 @@ from homeassistant.helpers import issue_registry as ir
 import pytest
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
-from custom_components.wican.const import (
+from custom_components.wican_eb.const import (
     CONF_HELD_BY_EARLIER_RELEASE,
     CONF_HELD_WEBHOOK_REV,
     CONF_POST_INTERVAL,
@@ -88,9 +88,9 @@ def _loud(caplog: pytest.LogCaptureFixture) -> list[str]:
     return [
         record.getMessage()
         for record in caplog.records
-        if record.name.startswith("custom_components.wican")
+        if record.name.startswith("custom_components.wican_eb")
         # The firmware releases on GitHub are not the device's business.
-        and record.name != "custom_components.wican.github_releases"
+        and record.name != "custom_components.wican_eb.github_releases"
         and record.levelno >= logging.WARNING
     ]
 
@@ -99,7 +99,7 @@ def _info(caplog: pytest.LogCaptureFixture) -> list[str]:
     return [
         record.getMessage()
         for record in caplog.records
-        if record.name.startswith("custom_components.wican")
+        if record.name.startswith("custom_components.wican_eb")
         and record.levelno == logging.INFO
     ]
 
@@ -129,7 +129,7 @@ async def test_start_while_asleep_with_its_settings_is_no_error(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """The device was given its settings, then Home Assistant starts at night."""
-    caplog.set_level(logging.INFO, logger="custom_components.wican")
+    caplog.set_level(logging.INFO, logger="custom_components.wican_eb")
     sim = _device(hass, hass_client, aioclient_mock)
     await sim.async_setup(real_registration=True)
     assert sim.firmware.url.endswith(f"/api/webhook/{sim.webhook_id}")
@@ -150,7 +150,7 @@ async def test_settings_learned_from_a_push_count_as_held(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """A firmware that reads replies got its settings in a reply, never registered."""
-    caplog.set_level(logging.INFO, logger="custom_components.wican")
+    caplog.set_level(logging.INFO, logger="custom_components.wican_eb")
     sim = _device(hass, hass_client, aioclient_mock, reads_replies=True)
     assert sim.api is not None
     sim.api.mode = "offline"
@@ -214,7 +214,7 @@ async def test_going_quiet_and_coming_back_are_info(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """The car is parked, the health-check fires on its own timer, then a drive."""
-    caplog.set_level(logging.INFO, logger="custom_components.wican")
+    caplog.set_level(logging.INFO, logger="custom_components.wican_eb")
     sim = _device(hass, hass_client, aioclient_mock)
     await sim.async_setup(real_registration=True)
     await sim.push_and_settle(sim.status())
@@ -252,7 +252,7 @@ async def test_start_while_asleep_after_an_upgrade_is_no_error(
     nothing on the device, which pushes to the address it was given when
     it wakes, and is handed this release's settings then.
     """
-    caplog.set_level(logging.INFO, logger="custom_components.wican")
+    caplog.set_level(logging.INFO, logger="custom_components.wican_eb")
     sim = _device(hass, hass_client, aioclient_mock)
     assert sim.api is not None
     sim.api.mode = "offline"
@@ -272,7 +272,7 @@ async def test_after_an_upgrade_the_first_push_is_the_record(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """The car is driven: what it holds is known, the earlier release's mark goes."""
-    caplog.set_level(logging.INFO, logger="custom_components.wican")
+    caplog.set_level(logging.INFO, logger="custom_components.wican_eb")
     sim = _device(hass, hass_client, aioclient_mock)
     assert sim.api is not None
     sim.api.mode = "offline"
@@ -319,7 +319,7 @@ async def test_http_error_from_device_holding_settings_is_an_error(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """A reachable device that answers HTTP 500 is not asleep and must be reported."""
-    caplog.set_level(logging.INFO, logger="custom_components.wican")
+    caplog.set_level(logging.INFO, logger="custom_components.wican_eb")
     sim = _device(hass, hass_client, aioclient_mock)
     entry = await sim.async_setup(real_registration=True)
     await sim.push_and_settle(sim.status())
@@ -346,7 +346,7 @@ async def test_http_error_after_upgrade_is_still_an_error(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """An upgraded entry whose device answers HTTP 500 must not be treated as asleep."""
-    caplog.set_level(logging.INFO, logger="custom_components.wican")
+    caplog.set_level(logging.INFO, logger="custom_components.wican_eb")
     sim = _device(hass, hass_client, aioclient_mock)
     assert sim.api is not None
     sim.api.mode = "error"
@@ -427,7 +427,7 @@ async def test_a_pushing_device_that_refuses_is_an_error_until_it_pushes(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """Its pushes arrive, yet it refuses a new interval: its settings do not follow."""
-    caplog.set_level(logging.INFO, logger="custom_components.wican")
+    caplog.set_level(logging.INFO, logger="custom_components.wican_eb")
     sim = _device(hass, hass_client, aioclient_mock)
     entry = await sim.async_setup(real_registration=True)
     await sim.push_and_settle(sim.status())

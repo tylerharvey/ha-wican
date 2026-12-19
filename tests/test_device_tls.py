@@ -35,23 +35,23 @@ from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 import pytest
 from yarl import URL
 
-from custom_components.wican import (
+from custom_components.wican_eb import (
     _async_register_webhook_on_device,
     _async_request_capability_probe,
     _probe_met_another_certificate,
     _schedule_history_sync,
 )
-from custom_components.wican.api import LEGACY_CAPABILITIES, MeatPiApiClient
-from custom_components.wican.config_flow import (
+from custom_components.wican_eb.api import LEGACY_CAPABILITIES, MeatPiApiClient
+from custom_components.wican_eb.config_flow import (
     _async_learn_certificate as _flow_learn_certificate,
     _async_shown_certificate,
 )
-from custom_components.wican.const import (
+from custom_components.wican_eb.const import (
     CONF_TLS_FINGERPRINT,
     DOMAIN,
     HISTORY_TRIGGER_PUSH,
 )
-from custom_components.wican.device_tls import (
+from custom_components.wican_eb.device_tls import (
     async_read_certificate,
     async_says_https_off,
     device_request,
@@ -60,16 +60,16 @@ from custom_components.wican.device_tls import (
     parse_fingerprint,
     secure_url,
 )
-from custom_components.wican.diagnostics import async_get_config_entry_diagnostics
-from custom_components.wican.exceptions import (
+from custom_components.wican_eb.diagnostics import async_get_config_entry_diagnostics
+from custom_components.wican_eb.exceptions import (
     MeatPiApiCertificateError,
     MeatPiApiConnectionError,
     MeatPiApiError,
     MeatPiApiHttpsRequiredError,
 )
-from custom_components.wican.helpers import async_device_token_name
-from custom_components.wican.history import async_sync_history
-from custom_components.wican.update import MeatPiUpdateEntity
+from custom_components.wican_eb.helpers import async_device_token_name
+from custom_components.wican_eb.history import async_sync_history
+from custom_components.wican_eb.update import MeatPiUpdateEntity
 from tests.conftest import MockConfigEntry
 from tests.device_sim import MeatPiDeviceSimulator, SimulatedDeviceApi
 
@@ -663,7 +663,7 @@ async def test_certificate_kept_meanwhile_is_the_one_that_counts(
         return OTHER
 
     with patch(
-        "custom_components.wican.async_read_certificate", side_effect=_meanwhile,
+        "custom_components.wican_eb.async_read_certificate", side_effect=_meanwhile,
     ):
         assert await _async_register_webhook_on_device(hass, entry) is True
 
@@ -1101,7 +1101,7 @@ async def test_the_certificate_questions_never_break_a_probe(
     sim = await _device(hass, hass_client, aioclient_mock, setup=False)
     api = _api(sim)
     with patch(
-        "custom_components.wican.async_read_certificate",
+        "custom_components.wican_eb.async_read_certificate",
         side_effect=RuntimeError("odd"),
     ):
         await sim.async_setup(real_registration=True)
@@ -1118,7 +1118,7 @@ async def test_the_certificate_questions_never_break_a_probe(
     )
     api.mode = "offline"
     with patch(
-        "custom_components.wican.async_says_https_off",
+        "custom_components.wican_eb.async_says_https_off",
         side_effect=RuntimeError("odd"),
     ):
         await _probe(hass, sim)
@@ -1382,7 +1382,7 @@ async def test_user_flow_adds_a_device_without_https_as_before(
     )
 
     with patch(
-        "custom_components.wican._async_register_webhook_on_device", return_value=True,
+        "custom_components.wican_eb._async_register_webhook_on_device", return_value=True,
     ):
         created = await hass.config_entries.flow.async_configure(
             result["flow_id"], {"mdns": sim.hostname, "host": sim.ip},
@@ -1554,11 +1554,11 @@ async def test_the_certificate_questions_never_fail_a_flow(
     assert await _async_shown_certificate(hass, both) == (None, True)
     with (
         patch(
-            "custom_components.wican.config_flow.async_read_certificate",
+            "custom_components.wican_eb.config_flow.async_read_certificate",
             side_effect=RuntimeError("odd"),
         ),
         patch(
-            "custom_components.wican.config_flow.async_says_https_off",
+            "custom_components.wican_eb.config_flow.async_says_https_off",
             side_effect=RuntimeError("odd"),
         ),
     ):

@@ -12,9 +12,9 @@ from homeassistant.setup import async_setup_component
 
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.wican import _async_register_webhook_on_device
-from custom_components.wican.api import LEGACY_CAPABILITIES
-from custom_components.wican.const import DOMAIN, CONF_POST_INTERVAL
+from custom_components.wican_eb import _async_register_webhook_on_device
+from custom_components.wican_eb.api import LEGACY_CAPABILITIES
+from custom_components.wican_eb.const import DOMAIN, CONF_POST_INTERVAL
 
 
 # Automatically enable the custom component for all tests
@@ -94,7 +94,7 @@ def mock_catalog_fetch() -> Generator[MagicMock]:
     call the real function against aioclient_mock.
     """
     with patch(
-        "custom_components.wican.catalog._async_fetch_remote",
+        "custom_components.wican_eb.catalog._async_fetch_remote",
         return_value=None,
     ) as fetch:
         yield fetch
@@ -104,7 +104,7 @@ def mock_catalog_fetch() -> Generator[MagicMock]:
 def reset_device_catalog() -> Generator[None]:
     """Reset the module-level catalog registry between tests."""
     yield
-    from custom_components.wican.devices import apply_catalog
+    from custom_components.wican_eb.devices import apply_catalog
 
     apply_catalog({})
 
@@ -118,7 +118,7 @@ def no_status_poll() -> Generator[AsyncMock]:
     tests patch _async_fetch_status themselves.
     """
     with patch(
-        "custom_components.wican.coordinator.MeatPiDataUpdateCoordinator._async_fetch_status",
+        "custom_components.wican_eb.coordinator.MeatPiDataUpdateCoordinator._async_fetch_status",
         new_callable=AsyncMock,
         return_value=None,
     ) as fetch:
@@ -133,7 +133,7 @@ def mock_capability_probe() -> Generator[MagicMock]:
     module, defaulting to legacy capabilities (probe finds no HTTP API) so
     the hundreds of pre-existing tests behave exactly as before control
     support. V6-control tests reconfigure ``async_probe.return_value``. The
-    real client class in custom_components.wican.api stays unpatched for
+    real client class in custom_components.wican_eb.api stays unpatched for
     its own unit tests.
 
     The two questions about a device's certificate (device_tls.py) stay off
@@ -143,9 +143,9 @@ def mock_capability_probe() -> Generator[MagicMock]:
     the device simulator.
     """
     with (
-        patch("custom_components.wican.MeatPiApiClient") as client_cls,
-        patch("custom_components.wican.async_read_certificate", return_value=None),
-        patch("custom_components.wican.async_says_https_off", return_value=False),
+        patch("custom_components.wican_eb.MeatPiApiClient") as client_cls,
+        patch("custom_components.wican_eb.async_read_certificate", return_value=None),
+        patch("custom_components.wican_eb.async_says_https_off", return_value=False),
     ):
         client_cls.return_value = AsyncMock()
         client_cls.return_value.async_probe.return_value = LEGACY_CAPABILITIES
@@ -168,7 +168,7 @@ def mock_webhook_registration(
         yield None
         return
     with patch(
-        "custom_components.wican._async_register_webhook_on_device",
+        "custom_components.wican_eb._async_register_webhook_on_device",
         return_value=True,
     ) as register:
         yield register
@@ -197,11 +197,11 @@ def mock_auth_preflight(
         return
     with (
         patch(
-            "custom_components.wican.config_flow._async_device_wants_password",
+            "custom_components.wican_eb.config_flow._async_device_wants_password",
             return_value=False,
         ) as preflight,
         patch(
-            "custom_components.wican.config_flow._async_learn_certificate",
+            "custom_components.wican_eb.config_flow._async_learn_certificate",
             return_value=None,
         ),
     ):
@@ -211,7 +211,7 @@ def mock_auth_preflight(
 @pytest.fixture(autouse=True)
 def no_firmware_reboot_delay() -> Generator[None]:
     """Skip the wait for the device to reboot after a firmware update."""
-    with patch("custom_components.wican.update.FIRMWARE_UPDATE_REBOOT_DELAY", 0):
+    with patch("custom_components.wican_eb.update.FIRMWARE_UPDATE_REBOOT_DELAY", 0):
         yield
 
 
@@ -296,7 +296,7 @@ async def init_integration(
 
     with (
         patch(
-            "custom_components.wican._async_register_webhook_on_device",
+            "custom_components.wican_eb._async_register_webhook_on_device",
             return_value=True,
         ),
     ):

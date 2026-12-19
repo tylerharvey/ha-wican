@@ -11,7 +11,7 @@ from aiohttp import ClientResponseError
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.wican.update import MeatPiUpdateEntity
+from custom_components.wican_eb.update import MeatPiUpdateEntity
 
 
 def _legacy_handler_image(body: bytes) -> bytes:
@@ -54,7 +54,7 @@ async def test_legacy_upload_is_readable_by_the_device(
     session = MagicMock()
     session.post = AsyncMock(side_effect=_route)
     with patch(
-        "custom_components.wican.update.async_get_clientsession",
+        "custom_components.wican_eb.update.async_get_clientsession",
         return_value=session,
     ):
         await entity._upload_firmware_to_device(firmware, "wican-fw_obd_v420.bin")

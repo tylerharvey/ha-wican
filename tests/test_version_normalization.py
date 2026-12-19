@@ -83,7 +83,7 @@ def test_usb_version_normalization():
 # Tag handling in the update entity (the real implementation)
 # ---------------------------------------------------------------------------
 
-from custom_components.wican.update import _tag_version
+from custom_components.wican_eb.update import _tag_version
 
 
 @pytest.mark.parametrize(

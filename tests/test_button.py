@@ -10,12 +10,12 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.wican.api import DeviceCapabilities
-from custom_components.wican.const import (
+from custom_components.wican_eb.api import DeviceCapabilities
+from custom_components.wican_eb.const import (
     API_LEVEL_V6,
     SIGNAL_CAPABILITIES_UPDATED,
 )
-from custom_components.wican.exceptions import MeatPiApiError
+from custom_components.wican_eb.exceptions import MeatPiApiError
 
 RESTART_ENTITY = "button.wican_device_restart"
 SYNC_TIME_ENTITY = "button.wican_device_sync_time"
@@ -35,7 +35,7 @@ async def _setup(
     """Set up the integration with webhook registration stubbed."""
     mock_config_entry.add_to_hass(hass)
     with patch(
-        "custom_components.wican._async_register_webhook_on_device",
+        "custom_components.wican_eb._async_register_webhook_on_device",
         return_value=True,
     ):
         await hass.config_entries.async_setup(mock_config_entry.entry_id)
@@ -220,11 +220,11 @@ async def test_refresh_definitions_press_refreshes_and_reloads(
 
     with (
         patch(
-            "custom_components.wican.button.async_force_params_refresh",
+            "custom_components.wican_eb.button.async_force_params_refresh",
             return_value=True,
         ) as params_refresh,
         patch(
-            "custom_components.wican.button.async_refresh_device_catalog",
+            "custom_components.wican_eb.button.async_refresh_device_catalog",
             return_value=False,
         ) as catalog_refresh,
         patch.object(
@@ -250,11 +250,11 @@ async def test_refresh_definitions_press_total_failure_raises(
 
     with (
         patch(
-            "custom_components.wican.button.async_force_params_refresh",
+            "custom_components.wican_eb.button.async_force_params_refresh",
             return_value=None,  # fetch failed
         ),
         patch(
-            "custom_components.wican.button.async_refresh_device_catalog",
+            "custom_components.wican_eb.button.async_refresh_device_catalog",
             return_value=False,
         ),
         patch.object(
@@ -278,11 +278,11 @@ async def test_refresh_definitions_partial_success_still_reloads(
 
     with (
         patch(
-            "custom_components.wican.button.async_force_params_refresh",
+            "custom_components.wican_eb.button.async_force_params_refresh",
             return_value=None,
         ),
         patch(
-            "custom_components.wican.button.async_refresh_device_catalog",
+            "custom_components.wican_eb.button.async_refresh_device_catalog",
             return_value=True,
         ),
         patch.object(
@@ -330,7 +330,7 @@ async def test_buttons_survive_reload(
     assert hass.states.get(RESTART_ENTITY) is not None
 
     with patch(
-        "custom_components.wican._async_register_webhook_on_device",
+        "custom_components.wican_eb._async_register_webhook_on_device",
         return_value=True,
     ):
         await hass.config_entries.async_reload(entry.entry_id)

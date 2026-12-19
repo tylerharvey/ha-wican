@@ -10,7 +10,7 @@ import time
 from homeassistant.core import HomeAssistant
 from homeassistant.const import CONF_WEBHOOK_ID
 
-from custom_components.wican.const import DOMAIN, CONF_POST_INTERVAL, DEFAULT_POST_INTERVAL
+from custom_components.wican_eb.const import DOMAIN, CONF_POST_INTERVAL, DEFAULT_POST_INTERVAL
 from tests.conftest import MockConfigEntry
 
 
@@ -38,7 +38,7 @@ async def test_setup_entry_generates_missing_webhook_id(hass: HomeAssistant) -> 
     assert CONF_WEBHOOK_ID not in entry.data
     
     # Setup should generate webhook_id
-    with patch("custom_components.wican._async_register_webhook_on_device", return_value=True):
+    with patch("custom_components.wican_eb._async_register_webhook_on_device", return_value=True):
         result = await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     
@@ -87,7 +87,7 @@ async def test_setup_failure_after_webhook_register_allows_retry(
 
     with (
         patch(
-            "custom_components.wican._async_register_webhook_on_device",
+            "custom_components.wican_eb._async_register_webhook_on_device",
             return_value=True,
         ),
         patch.object(
@@ -105,7 +105,7 @@ async def test_setup_failure_after_webhook_register_allows_retry(
 
     # The retry (reload of an unloaded entry just loads it) must succeed.
     with patch(
-        "custom_components.wican._async_register_webhook_on_device",
+        "custom_components.wican_eb._async_register_webhook_on_device",
         return_value=True,
     ):
         assert await hass.config_entries.async_reload(entry.entry_id)
@@ -125,7 +125,7 @@ async def test_setup_entry_uses_custom_post_interval(hass: HomeAssistant) -> Non
     )
     entry.add_to_hass(hass)
     
-    with patch("custom_components.wican._async_register_webhook_on_device", return_value=True):
+    with patch("custom_components.wican_eb._async_register_webhook_on_device", return_value=True):
         result = await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     
@@ -142,7 +142,7 @@ async def test_setup_entry_default_post_interval(hass: HomeAssistant) -> None:
     )
     entry.add_to_hass(hass)
     
-    with patch("custom_components.wican._async_register_webhook_on_device", return_value=True):
+    with patch("custom_components.wican_eb._async_register_webhook_on_device", return_value=True):
         result = await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     
@@ -165,7 +165,7 @@ async def test_webhook_registration_normalizes_mdns_scheme(hass: HomeAssistant) 
     mock_response.status = 200
     mock_session.post.return_value.__aenter__.return_value = mock_response
     
-    with patch("custom_components.wican.async_get_clientsession", return_value=mock_session):
+    with patch("custom_components.wican_eb.async_get_clientsession", return_value=mock_session):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     
@@ -188,7 +188,7 @@ async def test_webhook_registration_normalizes_host_scheme(hass: HomeAssistant) 
     mock_response.status = 200
     mock_session.post.return_value.__aenter__.return_value = mock_response
     
-    with patch("custom_components.wican.async_get_clientsession", return_value=mock_session):
+    with patch("custom_components.wican_eb.async_get_clientsession", return_value=mock_session):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     
@@ -209,7 +209,7 @@ async def test_webhook_registration_derives_host_from_ip(hass: HomeAssistant) ->
     # The real registration runs (it derives the host) against a device that
     # accepts it, so nothing touches the network.
     with patch(
-        "custom_components.wican.async_get_clientsession",
+        "custom_components.wican_eb.async_get_clientsession",
         return_value=_accepting_session(),
     ):
         await hass.config_entries.async_setup(entry.entry_id)
@@ -230,7 +230,7 @@ async def test_webhook_registration_caches_successful_ip(hass: HomeAssistant) ->
     entry.add_to_hass(hass)
     
     with patch(
-        "custom_components.wican.async_get_clientsession",
+        "custom_components.wican_eb.async_get_clientsession",
         return_value=_accepting_session(),
     ):
         await hass.config_entries.async_setup(entry.entry_id)
@@ -256,7 +256,7 @@ async def test_webhook_registration_skips_cache_for_mdns(hass: HomeAssistant) ->
     mock_response.status = 200
     mock_session.post.return_value.__aenter__.return_value = mock_response
     
-    with patch("custom_components.wican.async_get_clientsession", return_value=mock_session):
+    with patch("custom_components.wican_eb.async_get_clientsession", return_value=mock_session):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     
@@ -275,7 +275,7 @@ async def test_webhook_registration_with_ip_host(hass: HomeAssistant) -> None:
     entry.add_to_hass(hass)
     
     # Mock successful webhook registration
-    with patch("custom_components.wican._async_register_webhook_on_device", return_value=True):
+    with patch("custom_components.wican_eb._async_register_webhook_on_device", return_value=True):
         await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     

@@ -16,7 +16,7 @@ from homeassistant.components.diagnostics import REDACTED
 from homeassistant.helpers.storage import Store
 import pytest
 
-from custom_components.wican.const import (
+from custom_components.wican_eb.const import (
     CONF_HISTORY_SYNC,
     DOMAIN,
     HISTORY_LOG_MAX_ERRORS,
@@ -34,9 +34,9 @@ from custom_components.wican.const import (
     HISTORY_TRIGGER_PROBE,
     HISTORY_TRIGGER_PUSH,
 )
-from custom_components.wican.diagnostics import async_get_config_entry_diagnostics
-from custom_components.wican.history import HistorySyncResult
-from custom_components.wican.history_log import (
+from custom_components.wican_eb.diagnostics import async_get_config_entry_diagnostics
+from custom_components.wican_eb.history import HistorySyncResult
+from custom_components.wican_eb.history_log import (
     HistoryLog,
     ended_early,
     run_outcome,
@@ -288,7 +288,7 @@ async def test_an_early_end_is_warned_once_and_taken_back(
     """One warning however often it happens; one line when it is over."""
     log = HistoryLog(hass, mock_config_entry)
     await log.async_load()
-    with caplog.at_level(logging.DEBUG, logger="custom_components.wican.history_log"):
+    with caplog.at_level(logging.DEBUG, logger="custom_components.wican_eb.history_log"):
         log.note_run(HISTORY_TRIGGER_PUSH, _early())
         log.note_run(HISTORY_TRIGGER_PUSH, _early())
         # a run that did not reach the device says nothing about it

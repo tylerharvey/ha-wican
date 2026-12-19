@@ -8,7 +8,7 @@ a car awake for long.
 
 The car stays polled while the device is kept awake (the device's own pause
 under its sleep voltage is lifted for the lease): the switch asks for that.
-The action ``wican.keep_awake`` can ask for awake only; the ``polling``
+The action ``wican_eb.keep_awake`` can ask for awake only; the ``polling``
 attribute says which it is.
 
 The switch says what Home Assistant wants, not what the device does at this
