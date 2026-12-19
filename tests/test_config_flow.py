@@ -4,17 +4,19 @@ from __future__ import annotations
 
 from unittest.mock import AsyncMock, patch
 
+import probatio
 import pytest
 
 from homeassistant import config_entries
 from homeassistant.components.http import ApiConfig
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.service_info.dhcp import DhcpServiceInfo
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 from homeassistant.const import CONF_NAME, CONF_WEBHOOK_ID
 
-from custom_components.wican_eb.const import DOMAIN
+from custom_components.wican_eb.const import CONF_REMOTE_PIN, DOMAIN
 
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -511,6 +513,59 @@ async def test_options_flow_when_config_entry_set(
     assert result["step_id"] == "init"
     # Should use config_entry.options as default
     assert "post_interval" in str(result["data_schema"])
+
+
+async def test_options_flow_form_serializes_for_frontend(
+    hass: HomeAssistant,
+) -> None:
+    """Every options field must serialize; a bare validator breaks the form."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            CONF_WEBHOOK_ID: "test_webhook",
+            "mdns": "http://wican_test.local:80",
+        },
+        options={"post_interval": 15},
+    )
+    entry.add_to_hass(hass)
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["type"] == FlowResultType.FORM
+
+    fields = probatio.to_field_list(
+        result["data_schema"], custom_serializer=cv.custom_serializer,
+    )
+    assert CONF_REMOTE_PIN in {field["name"] for field in fields}
+
+
+async def test_options_flow_rejects_invalid_pin(
+    hass: HomeAssistant,
+) -> None:
+    """An invalid PIN keeps the form open with an error, not a 500."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            CONF_WEBHOOK_ID: "test_webhook",
+            "mdns": "http://wican_test.local:80",
+        },
+        options={"post_interval": 15},
+    )
+    entry.add_to_hass(hass)
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result2 = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        user_input={"post_interval": 15, CONF_REMOTE_PIN: "123"},
+    )
+
+    assert result2["type"] == FlowResultType.FORM
+    assert result2["step_id"] == "init"
+    assert result2["errors"] == {CONF_REMOTE_PIN: "invalid_remote_pin"}
+    assert entry.options == {"post_interval": 15}
+    # The error form reaches the frontend through the same serializer.
+    probatio.to_field_list(
+        result2["data_schema"], custom_serializer=cv.custom_serializer,
+    )
 
 
 async def test_options_flow_valid_data(

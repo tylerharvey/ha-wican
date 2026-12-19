@@ -1,7 +1,7 @@
-# Publish the `v3.0.0.2-alpha` pre-release
+# Publish the `v3.0.0.3-alpha` pre-release
 
 The commit and annotated tag are in the local checkout. The integration domain is
-`wican_eb`, and the manifest version is `3.0.0.2`.
+`wican_eb`, and the manifest version is `3.0.0.3`.
 
 ## Put the rename on the default branch first
 
@@ -18,7 +18,7 @@ The local `main` branch already points at this commit. From the repository root 
 a machine with GitHub push access, push the branch, `main`, and the tag first:
 
 ```bash
-git push origin feat/remote-commands main v3.0.0.2-alpha
+git push origin feat/remote-commands main v3.0.0.3-alpha
 ```
 
 Then publish the release with one of:
@@ -31,17 +31,17 @@ Then publish the release with one of:
 GITHUB_TOKEN=<token> ./scripts/publish-prerelease.sh
 ```
 
-The script creates the GitHub Release for `v3.0.0.2-alpha` with the pre-release
+The script creates the GitHub Release for `v3.0.0.3-alpha` with the pre-release
 flag set and generated release notes. It fails if the tag has not been pushed and
 exits successfully if the release already exists.
 
 Verify either with
 
 ```bash
-gh release view v3.0.0.2-alpha
+gh release view v3.0.0.3-alpha
 ```
 
-or by opening <https://github.com/tylerharvey/ha-wican/releases/tag/v3.0.0.2-alpha>.
+or by opening <https://github.com/tylerharvey/ha-wican/releases/tag/v3.0.0.3-alpha>.
 
 ## Installing the alpha in Home Assistant
 
@@ -55,5 +55,5 @@ editing the checkout alone does not replace that record.
 
 If the old `wican` fork was installed, remove its integration and config entry
 first, clean up `custom_components/wican` if it remains, then add this repository
-and enable pre-releases to install `v3.0.0.2-alpha`. Add the `wican_eb` integration
+and enable pre-releases to install `v3.0.0.3-alpha`. Add the `wican_eb` integration
 again after the restart.

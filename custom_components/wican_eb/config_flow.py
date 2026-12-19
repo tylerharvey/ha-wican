@@ -851,19 +851,27 @@ class MeatPiOptionsFlow(config_entries.OptionsFlow):
         self._initial_options = dict(config_entry.options)
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        errors: dict[str, str] = {}
+        options = dict(self.config_entry.options) if self.hass is not None else self._initial_options
         if user_input is not None:
             data = dict(user_input)
             pin = data.get(CONF_REMOTE_PIN)
-            if not pin:
-                # Leave the PIN alone unless the user typed a new one. Setting
-                # it on the device is a separate step (its web page).
-                data.pop(CONF_REMOTE_PIN, None)
-                kept = self._initial_options.get(CONF_REMOTE_PIN)
-                if isinstance(kept, str) and kept:
-                    data[CONF_REMOTE_PIN] = kept
-            return self.async_create_entry(title="", data=data)
+            if pin:
+                try:
+                    _valid_remote_pin(pin)
+                except vol.Invalid:
+                    errors[CONF_REMOTE_PIN] = "invalid_remote_pin"
+            if not errors:
+                if not pin:
+                    # Leave the PIN alone unless the user typed a new one. Setting
+                    # it on the device is a separate step (its web page).
+                    data.pop(CONF_REMOTE_PIN, None)
+                    kept = self._initial_options.get(CONF_REMOTE_PIN)
+                    if isinstance(kept, str) and kept:
+                        data[CONF_REMOTE_PIN] = kept
+                return self.async_create_entry(title="", data=data)
+            options.update(data)
 
-        options = dict(self.config_entry.options) if self.hass is not None else self._initial_options
         data_schema = vol.Schema(
             {
                 vol.Required(
@@ -913,15 +921,16 @@ class MeatPiOptionsFlow(config_entries.OptionsFlow):
                 vol.Optional(
                     CONF_REMOTE_PIN,
                     default=options.get(CONF_REMOTE_PIN, ""),
-                ): vol.All(
-                    TextSelector(
-                        TextSelectorConfig(type=TextSelectorType.PASSWORD),
-                    ),
-                    _valid_remote_pin,
+                ): TextSelector(
+                    TextSelectorConfig(type=TextSelectorType.PASSWORD),
                 ),
             },
         )
-        return self.async_show_form(step_id="init", data_schema=data_schema)
+        return self.async_show_form(
+            step_id="init",
+            data_schema=data_schema,
+            errors=errors,
+        )
 
 
 def _format_http_url(address: str | None, port: int | None) -> str | None:

@@ -86,6 +86,9 @@
     }
   },
   "options": {
+    "error": {
+      "invalid_remote_pin": "The remote-command PIN must be 6 to 32 printable characters."
+    },
     "step": {
       "init": {
         "data": {
