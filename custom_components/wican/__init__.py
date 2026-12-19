@@ -53,9 +53,11 @@ from .const import (
     GPX_CARD_FILE,
     FRONTEND_STATIC_URL,
     DATA_FRONTEND_REGISTERED,
+    ATTR_CLIMATE_OPTIONS,
     ATTR_DURATION,
     ATTR_POLL,
     ATTR_HOURS,
+    ATTR_TEMPERATURE,
     ATTR_WAKE_AFTER,
     COMPONENT_DATA_LOGGER,
     DEFAULT_GPX_HOURS,
@@ -64,7 +66,19 @@ from .const import (
     GPX_PAGE_POINTS,
     KEEP_AWAKE_MAX_HOURS,
     MAX_GPX_HOURS,
+    REMOTE_CLIMATE_OPTIONS,
+    REMOTE_COMMAND_LOCK,
+    REMOTE_COMMAND_START,
+    REMOTE_COMMAND_STOP,
+    REMOTE_COMMAND_UNLOCK,
+    REMOTE_SETPOINT_DEFAULT_C,
+    REMOTE_SETPOINT_MAX_C,
+    REMOTE_SETPOINT_MIN_C,
     SERVICE_KEEP_AWAKE,
+    SERVICE_REMOTE_CLIMATE_START,
+    SERVICE_REMOTE_CLIMATE_STOP,
+    SERVICE_REMOTE_LOCK,
+    SERVICE_REMOTE_UNLOCK,
     SERVICE_SAVE_GPX,
     SERVICE_SLEEP,
     WAKE_AFTER_MAX_SECONDS,
@@ -154,6 +168,10 @@ from .history import (
 from .history_log import HistoryLog, async_remove_history_log
 from .models import MeatPiRuntimeData
 from .param_loader import async_update_params_from_github
+from .remote_climate import (
+    async_request_remote_command,
+    climate_options_mask,
+)
 from .removed_webhooks import async_get_removed_webhooks, async_release_webhook_at
 from .sleep import KeepAwake, async_request_sleep, says_short_wake
 
@@ -2882,6 +2900,31 @@ KEEP_AWAKE_SCHEMA = vol.Schema(
     },
 )
 
+# ---- remote climate commands (preconditioning firmware) -------------------------
+
+REMOTE_COMMAND_SCHEMA = vol.Schema(
+    {
+        vol.Required("device_id"): cv.string,
+    },
+)
+
+REMOTE_CLIMATE_START_SCHEMA = vol.Schema(
+    {
+        vol.Required("device_id"): cv.string,
+        vol.Optional(
+            ATTR_TEMPERATURE, default=REMOTE_SETPOINT_DEFAULT_C,
+        ): vol.All(
+            vol.Coerce(float),
+            vol.Range(
+                min=REMOTE_SETPOINT_MIN_C, max=REMOTE_SETPOINT_MAX_C,
+            ),
+        ),
+        vol.Optional(ATTR_CLIMATE_OPTIONS, default=[]): vol.All(
+            cv.ensure_list, [vol.In(REMOTE_CLIMATE_OPTIONS)],
+        ),
+    },
+)
+
 _GPX_SEGMENT = re.compile(r"<trkseg>.*?</trkseg>", re.DOTALL)
 
 
@@ -3025,9 +3068,71 @@ def _async_setup_sleep_services(hass: HomeAssistant) -> None:
     )
 
 
+def _async_setup_remote_climate_services(hass: HomeAssistant) -> None:
+    """Register the remote-command actions once (preconditioning firmware)."""
+    if hass.services.has_service(DOMAIN, SERVICE_REMOTE_CLIMATE_START):
+        return
+
+    async def _async_start(call: ServiceCall) -> ServiceResponse:
+        entry = _entry_for_device(hass, call.data["device_id"])
+        answer = await async_request_remote_command(
+            hass,
+            entry,
+            REMOTE_COMMAND_START,
+            temperature=call.data[ATTR_TEMPERATURE],
+            options=climate_options_mask(call.data[ATTR_CLIMATE_OPTIONS]),
+        )
+        return {"message": answer}
+
+    async def _async_stop(call: ServiceCall) -> ServiceResponse:
+        entry = _entry_for_device(hass, call.data["device_id"])
+        return {
+            "message": await async_request_remote_command(
+                hass, entry, REMOTE_COMMAND_STOP,
+            ),
+        }
+
+    async def _async_lock(call: ServiceCall) -> ServiceResponse:
+        entry = _entry_for_device(hass, call.data["device_id"])
+        return {
+            "message": await async_request_remote_command(
+                hass, entry, REMOTE_COMMAND_LOCK,
+            ),
+        }
+
+    async def _async_unlock(call: ServiceCall) -> ServiceResponse:
+        entry = _entry_for_device(hass, call.data["device_id"])
+        return {
+            "message": await async_request_remote_command(
+                hass, entry, REMOTE_COMMAND_UNLOCK,
+            ),
+        }
+
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_REMOTE_CLIMATE_START,
+        _async_start,
+        schema=REMOTE_CLIMATE_START_SCHEMA,
+        supports_response=SupportsResponse.OPTIONAL,
+    )
+    for service, handler in (
+        (SERVICE_REMOTE_CLIMATE_STOP, _async_stop),
+        (SERVICE_REMOTE_LOCK, _async_lock),
+        (SERVICE_REMOTE_UNLOCK, _async_unlock),
+    ):
+        hass.services.async_register(
+            DOMAIN,
+            service,
+            handler,
+            schema=REMOTE_COMMAND_SCHEMA,
+            supports_response=SupportsResponse.OPTIONAL,
+        )
+
+
 def _async_setup_services(hass: HomeAssistant) -> None:
     """Register the integration's services once (async_setup, and the first entry's setup)."""
     _async_setup_sleep_services(hass)
+    _async_setup_remote_climate_services(hass)
     if hass.services.has_service(DOMAIN, SERVICE_SAVE_GPX):
         return
 

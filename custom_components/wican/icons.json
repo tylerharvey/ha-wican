@@ -35,6 +35,9 @@
       },
       "last_seen": {
         "default": "mdi:clock-outline"
+      },
+      "remote_climate_status": {
+        "default": "mdi:message-text-outline"
       }
     },
     "binary_sensor": {
@@ -52,6 +55,15 @@
       },
       "ble_status": {
         "default": "mdi:bluetooth"
+      },
+      "remote_climate_active": {
+        "default": "mdi:car-defrost-front"
+      },
+      "climate_ican_heartbeat": {
+        "default": "mdi:heart-pulse"
+      },
+      "pin_configured": {
+        "default": "mdi:key-variant"
       }
     },
     "button": {
@@ -63,6 +75,18 @@
       },
       "sleep_now": {
         "default": "mdi:power-sleep"
+      },
+      "remote_climate_start": {
+        "default": "mdi:car-defrost-front"
+      },
+      "remote_climate_stop": {
+        "default": "mdi:car-defrost-rear"
+      },
+      "remote_lock": {
+        "default": "mdi:car-door-lock"
+      },
+      "remote_unlock": {
+        "default": "mdi:car-door-lock-open"
       }
     },
     "switch": {
@@ -80,6 +104,18 @@
     },
     "keep_awake": {
       "service": "mdi:coffee"
+    },
+    "remote_climate_start": {
+      "service": "mdi:car-defrost-front"
+    },
+    "remote_climate_stop": {
+      "service": "mdi:car-defrost-rear"
+    },
+    "remote_lock": {
+      "service": "mdi:car-door-lock"
+    },
+    "remote_unlock": {
+      "service": "mdi:car-door-lock-open"
     }
   }
 }

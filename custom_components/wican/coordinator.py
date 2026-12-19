@@ -315,8 +315,8 @@ class MeatPiDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         return self._data
 
-    def _status_urls(self) -> list[str]:
-        """Build the ordered /check_status URLs to try for this device."""
+    def device_base_urls(self) -> list[str]:
+        """Build the ordered device base URLs to try (no path, no query)."""
         runtime = getattr(self.config_entry, "runtime_data", None)
         cached_ip = getattr(runtime, "cached_resolved_ip", None)
         device_ip = getattr(runtime, "device_ip", None)
@@ -338,7 +338,19 @@ class MeatPiDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 raw = f"http://{raw}"
             try:
                 base = URL(raw).with_query(None).with_fragment(None)
-                url = str(base.with_path(STATUS_ENDPOINT))
+                url = str(base)
+            except ValueError:
+                continue
+            if url not in urls:
+                urls.append(url)
+        return urls
+
+    def _status_urls(self) -> list[str]:
+        """Build the ordered /check_status URLs to try for this device."""
+        urls: list[str] = []
+        for base in self.device_base_urls():
+            try:
+                url = str(URL(base).with_path(STATUS_ENDPOINT))
             except ValueError:
                 continue
             if url not in urls:

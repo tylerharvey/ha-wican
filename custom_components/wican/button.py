@@ -10,22 +10,37 @@ its buttons without a reload (same pattern as the dynamic PID sensors).
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import partial
 import logging
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.button import ButtonDeviceClass, ButtonEntity, ButtonEntityDescription
-from homeassistant.const import EntityCategory
+from homeassistant.const import EntityCategory, Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 from .catalog import async_refresh_device_catalog
-from .const import DOMAIN, SIGNAL_CAPABILITIES_UPDATED, SLEEP_NOW_KEY
+from .const import (
+    DOMAIN,
+    REMOTE_CLIMATE_START_KEY,
+    REMOTE_CLIMATE_STOP_KEY,
+    REMOTE_COMMAND_LOCK,
+    REMOTE_COMMAND_START,
+    REMOTE_COMMAND_STOP,
+    REMOTE_COMMAND_UNLOCK,
+    REMOTE_LOCK_KEY,
+    REMOTE_SETPOINT_DEFAULT_C,
+    REMOTE_UNLOCK_KEY,
+    SIGNAL_CAPABILITIES_UPDATED,
+    SLEEP_NOW_KEY,
+)
 from .definitions import release_definitions
-from .entity import MeatPiEntity
+from .entity import MeatPiEntity, async_add_once_reported
 from .exceptions import MeatPiApiConnectionError, MeatPiApiError
 from .helpers import api_command_error
 from .param_loader import async_force_params_refresh
+from .remote_climate import async_request_remote_command
 from .sleep import async_request_sleep
 
 if TYPE_CHECKING:
@@ -91,6 +106,45 @@ SLEEP_NOW_DESCRIPTION = ButtonEntityDescription(
     entity_category=EntityCategory.CONFIG,
 )
 
+# Remote commands (preconditioning firmware): the device reports
+# remote_climate_active in /check_status once its remote-command route exists,
+# so these appear at the device's first status poll. The climate start button
+# uses the device's default setpoint (22.0 C, no options); the
+# remote_climate_start action takes a temperature and defrost/wheel options.
+REMOTE_COMMAND_BUTTONS: tuple[
+    tuple[ButtonEntityDescription, int],
+    ...,
+] = (
+    (
+        ButtonEntityDescription(
+            key=REMOTE_CLIMATE_START_KEY,
+            translation_key=REMOTE_CLIMATE_START_KEY,
+        ),
+        REMOTE_COMMAND_START,
+    ),
+    (
+        ButtonEntityDescription(
+            key=REMOTE_CLIMATE_STOP_KEY,
+            translation_key=REMOTE_CLIMATE_STOP_KEY,
+        ),
+        REMOTE_COMMAND_STOP,
+    ),
+    (
+        ButtonEntityDescription(
+            key=REMOTE_LOCK_KEY,
+            translation_key=REMOTE_LOCK_KEY,
+        ),
+        REMOTE_COMMAND_LOCK,
+    ),
+    (
+        ButtonEntityDescription(
+            key=REMOTE_UNLOCK_KEY,
+            translation_key=REMOTE_UNLOCK_KEY,
+        ),
+        REMOTE_COMMAND_UNLOCK,
+    ),
+)
+
 
 def _own_class_buttons(
     config_entry: MeatPiConfigEntry,
@@ -113,6 +167,34 @@ def _own_class_buttons(
     if SLEEP_NOW_DESCRIPTION.key not in added_keys and capabilities.sleep_requests:
         buttons.append(MeatPiSleepNowButton(config_entry, SLEEP_NOW_DESCRIPTION))
     return buttons
+
+
+@callback
+def _async_setup_remote_buttons(
+    hass: HomeAssistant,
+    config_entry: MeatPiConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
+    """Add the remote-command buttons once the device reports support."""
+    runtime = getattr(config_entry, "runtime_data", None)
+    if runtime is None:
+        return
+    coordinator = runtime.coordinator
+    for description, command in REMOTE_COMMAND_BUTTONS:
+        async_add_once_reported(
+            hass,
+            config_entry,
+            async_add_entities,
+            Platform.BUTTON,
+            description.key,
+            lambda: "remote_climate_active" in ((coordinator.data or {}).get("status") or {}),
+            partial(
+                MeatPiRemoteCommandButton,
+                config_entry,
+                description,
+                command,
+            ),
+        )
 
 
 async def async_setup_entry(
@@ -175,6 +257,8 @@ async def async_setup_entry(
             _async_add_supported_buttons,
         ),
     )
+
+    _async_setup_remote_buttons(hass, config_entry, async_add_entities)
 
 
 class MeatPiRefreshDefinitionsButton(MeatPiEntity, ButtonEntity):
@@ -276,6 +360,34 @@ class MeatPiSleepNowButton(MeatPiEntity, ButtonEntity):
     async def async_press(self) -> None:
         """Ask the device to go to sleep."""
         await async_request_sleep(self.hass, self.config_entry)
+
+
+class MeatPiRemoteCommandButton(MeatPiEntity, ButtonEntity):
+    """One of the preconditioning firmware's remote commands."""
+
+    __slots__ = ("_command",)
+
+    def __init__(
+        self,
+        config_entry: MeatPiConfigEntry,
+        entity_description: ButtonEntityDescription,
+        command: int,
+    ) -> None:
+        super().__init__(config_entry, entity_description)
+        self._command = command
+
+    @callback
+    def _async_handle_event(self, webhook_id: str, data: dict[str, str]) -> None:
+        """Handle webhook event (this button carries no push state)."""
+
+    async def async_press(self) -> None:
+        """Send this button's remote command."""
+        await async_request_remote_command(
+            self.hass,
+            self.config_entry,
+            self._command,
+            temperature=REMOTE_SETPOINT_DEFAULT_C,
+        )
 
 
 class MeatPiButtonEntity(MeatPiEntity, ButtonEntity):

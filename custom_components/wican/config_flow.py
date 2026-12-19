@@ -27,6 +27,7 @@ from .const import (
     CONF_KEEP_LAST_VALUES,
     CONF_POST_INTERVAL,
     CONF_RELEASE_DEFINITIONS,
+    CONF_REMOTE_PIN,
     CONF_TLS_FINGERPRINT,
     DEFAULT_HISTORY_PREFER_LIVE,
     DEFAULT_HISTORY_STATES,
@@ -41,6 +42,8 @@ from .const import (
     MIN_HISTORY_STATES_STEP,
     MIN_POST_INTERVAL,
     REAUTH_CERTIFICATE,
+    REMOTE_PIN_MAX_LENGTH,
+    REMOTE_PIN_MIN_LENGTH,
 )
 from .device_tls import (
     async_read_certificate,
@@ -827,6 +830,20 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         return MeatPiOptionsFlow(config_entry)
 
 
+def _valid_remote_pin(value: str) -> str:
+    """An empty value keeps the PIN; a PIN is still the device's own rule."""
+    if value == "":
+        return value
+    if not REMOTE_PIN_MIN_LENGTH <= len(value) <= REMOTE_PIN_MAX_LENGTH:
+        raise vol.Invalid(
+            f"The remote-command PIN must be {REMOTE_PIN_MIN_LENGTH} to "
+            f"{REMOTE_PIN_MAX_LENGTH} characters",
+        )
+    if any(not 33 <= ord(char) <= 126 for char in value):
+        raise vol.Invalid("The remote-command PIN must be printable characters")
+    return value
+
+
 class MeatPiOptionsFlow(config_entries.OptionsFlow):
     """Options flow to configure WiCAN settings."""
 
@@ -835,7 +852,16 @@ class MeatPiOptionsFlow(config_entries.OptionsFlow):
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
-            return self.async_create_entry(title="", data=user_input)
+            data = dict(user_input)
+            pin = data.get(CONF_REMOTE_PIN)
+            if not pin:
+                # Leave the PIN alone unless the user typed a new one. Setting
+                # it on the device is a separate step (its web page).
+                data.pop(CONF_REMOTE_PIN, None)
+                kept = self._initial_options.get(CONF_REMOTE_PIN)
+                if isinstance(kept, str) and kept:
+                    data[CONF_REMOTE_PIN] = kept
+            return self.async_create_entry(title="", data=data)
 
         options = dict(self.config_entry.options) if self.hass is not None else self._initial_options
         data_schema = vol.Schema(
@@ -884,6 +910,15 @@ class MeatPiOptionsFlow(config_entries.OptionsFlow):
                         CONF_RELEASE_DEFINITIONS, DEFAULT_RELEASE_DEFINITIONS,
                     ),
                 ): bool,
+                vol.Optional(
+                    CONF_REMOTE_PIN,
+                    default=options.get(CONF_REMOTE_PIN, ""),
+                ): vol.All(
+                    TextSelector(
+                        TextSelectorConfig(type=TextSelectorType.PASSWORD),
+                    ),
+                    _valid_remote_pin,
+                ),
             },
         )
         return self.async_show_form(step_id="init", data_schema=data_schema)

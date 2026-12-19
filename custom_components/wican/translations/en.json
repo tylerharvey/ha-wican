@@ -95,7 +95,8 @@
           "history_states": "Show the recorded drive on the History page too",
           "history_states_step": "History detail: seconds between two points of one sensor (0 = every change)",
           "keep_last_values": "Keep the last values while the device is offline",
-          "release_definitions": "Use only this release's definitions"
+          "release_definitions": "Use only this release's definitions",
+          "remote_pin": "Remote command PIN"
         },
         "data_description": {
           "post_interval": "How often the device pushes data to Home Assistant.",
@@ -104,7 +105,8 @@
           "history_states": "On: the values the device recorded while it was away are also written as states of that time, so the History page and each sensor's graph show the drive (a point when a value changed, spaced as set below). Home Assistant has no official way to do this: it works on the Home Assistant versions it was tested with and switches itself off on others, where the statistics are still imported. Off: statistics only.",
           "history_states_step": "For the option above. A sensor gets a point on the History page when its recorded value changed, and not sooner than this many seconds after its last point. 0 = every change the device recorded, the finest there is. A smaller number shows short peaks and costs database space and loading time: a point takes about 110 bytes until the recorder purges it (after 10 days by default); a value that changes every second is 3,600 points an hour at 0 and 360 at 10, and a device that reads a few values several times a second can reach 100,000 points an hour at 0. A larger number saves that, and a peak between two points can be missing. The hourly statistics always count every recorded value. One catch-up writes 50,000 points at most and widens the spacing beyond that (the log says so). A change applies to the drives read after it.",
           "keep_last_values": "Off: the sensors and the location show as unavailable once the device stops sending data (asleep, out of Wi-Fi range). On: they keep their last received value, and the Connected and Last seen sensors tell how current it is. A car that drives out of range keeps showing its last speed and RPM until it is back. ECU Online, Bluetooth Enabled and the device buttons follow the device either way.",
-          "release_definitions": "Off: the PID definitions (each sensor's unit, class and icon) and the device catalog are fetched from GitHub at each setup and used over the copies this release bundles, so a parameter merged upstream reaches you without an update. On: only the copies this release bundles, so a sensor's unit or class changes only when you update the integration; a unit given to a sensor that had none suppresses its long-term statistics until you fix them in Developer tools > Statistics. Applies to every WiCAN device: one device with it on keeps them all on this release's definitions. The Refresh integration definitions button does nothing while it is on."
+          "release_definitions": "Off: the PID definitions (each sensor's unit, class and icon) and the device catalog are fetched from GitHub at each setup and used over the copies this release bundles, so a parameter merged upstream reaches you without an update. On: only the copies this release bundles, so a sensor's unit or class changes only when you update the integration; a unit given to a sensor that had none suppresses its long-term statistics until you fix them in Developer tools > Statistics. Applies to every WiCAN device: one device with it on keeps them all on this release's definitions. The Refresh integration definitions button does nothing while it is on.",
+          "remote_pin": "The PIN set on the device under Settings for remote commands. Required to start or stop climate and to lock or unlock the car. Leave blank to keep the PIN already stored."
         }
       }
     }
@@ -183,6 +185,9 @@
       },
       "last_seen": {
         "name": "Last seen"
+      },
+      "remote_climate_status": {
+        "name": "Remote climate status"
       }
     },
     "binary_sensor": {
@@ -214,6 +219,15 @@
             "name": "Voltage when it last acted"
           }
         }
+      },
+      "remote_climate_active": {
+        "name": "Remote climate active"
+      },
+      "climate_ican_heartbeat": {
+        "name": "I-CAN climate heartbeat"
+      },
+      "pin_configured": {
+        "name": "Remote command PIN set"
       }
     },
     "button": {
@@ -231,6 +245,18 @@
       },
       "sleep_now": {
         "name": "Sleep now"
+      },
+      "remote_climate_start": {
+        "name": "Start climate"
+      },
+      "remote_climate_stop": {
+        "name": "Stop climate"
+      },
+      "remote_lock": {
+        "name": "Lock doors"
+      },
+      "remote_unlock": {
+        "name": "Unlock doors"
       }
     },
     "switch": {
@@ -338,6 +364,33 @@
     },
     "sleep_already_asleep": {
       "message": "The device did not take the request: it is going to sleep already, or has not finished starting."
+    },
+    "remote_pin_not_configured": {
+      "message": "No remote-command PIN is stored for this device. Enter the PIN set on the device under Settings in the integration options."
+    },
+    "remote_pin_required": {
+      "message": "The device requires the remote-command PIN. Enter it in the integration options."
+    },
+    "remote_pin_incorrect": {
+      "message": "The device refused the remote-command PIN. Check that the PIN in the integration options matches the one on the device."
+    },
+    "remote_pin_not_set_on_device": {
+      "message": "Set a remote-command PIN on the device under Settings before sending remote commands."
+    },
+    "remote_bus_mode": {
+      "message": "Climate start and stop need Independent bus mode on the device (Settings: CAN Connection Mode)."
+    },
+    "remote_command_locked_out": {
+      "message": "The device refused the remote command: {error}"
+    },
+    "remote_command_failed": {
+      "message": "The device refused the remote command: {error}"
+    },
+    "remote_command_unsupported": {
+      "message": "The device firmware has no remote command route. Update it to a preconditioning firmware with remote commands."
+    },
+    "remote_command_unreachable": {
+      "message": "Cannot reach the device to send the remote command: {error}"
     }
   },
   "services": {
@@ -384,6 +437,54 @@
         "poll": {
           "name": "Keep polling the car",
           "description": "On (the default): the device goes on asking the car for values while it is kept awake, also while the battery is under its sleep voltage, where it would pause by itself. Off: awake only, for a download or a look at its page; the car is left alone under the sleep voltage."
+        }
+      }
+    },
+    "remote_climate_start": {
+      "name": "Start remote climate",
+      "description": "Tells the device to replay its remote climate start sequence. Needs the remote-command PIN set on the device and stored in the integration options, and Independent bus mode on the device.",
+      "fields": {
+        "device_id": {
+          "name": "Device",
+          "description": "The MeatPi device to send the command to."
+        },
+        "temperature": {
+          "name": "Temperature",
+          "description": "Cabin setpoint from 14.0 to 32.0 C. Default 22.0 C. Sent in 0.1 C steps."
+        },
+        "options": {
+          "name": "Climate options",
+          "description": "Optional defrost and steering-wheel heat to include in the start."
+        }
+      }
+    },
+    "remote_climate_stop": {
+      "name": "Stop remote climate",
+      "description": "Tells the device to replay its remote climate stop sequence (I-CAN telegram only). Needs the remote-command PIN and Independent bus mode.",
+      "fields": {
+        "device_id": {
+          "name": "Device",
+          "description": "The MeatPi device to send the command to."
+        }
+      }
+    },
+    "remote_lock": {
+      "name": "Remote lock",
+      "description": "Tells the device to replay its remote door lock sequence. Needs the remote-command PIN.",
+      "fields": {
+        "device_id": {
+          "name": "Device",
+          "description": "The MeatPi device to send the command to."
+        }
+      }
+    },
+    "remote_unlock": {
+      "name": "Remote unlock",
+      "description": "Tells the device to replay its remote door unlock sequence. Needs the remote-command PIN.",
+      "fields": {
+        "device_id": {
+          "name": "Device",
+          "description": "The MeatPi device to send the command to."
         }
       }
     }

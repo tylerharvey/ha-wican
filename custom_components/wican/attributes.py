@@ -93,6 +93,13 @@ SENSOR_DESCRIPTIONS: tuple[MeatPiSensorEntityDescription, ...] = (
         options=["ev6", "ioniq5", "ioniq6"],
     ),
     MeatPiSensorEntityDescription(
+        # The device's own sentence about a remote command it is running or
+        # has just finished (queued, replay steps, refusal).
+        key="remote_climate_status",
+        translation_key="remote_climate_status",
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    MeatPiSensorEntityDescription(
         key="wifi_mode",
         translation_key="wifi_mode",
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -142,6 +149,27 @@ BINARY_SENSOR_DESCRIPTIONS: tuple[MeatPiBinarySensorEntityDescription, ...] = (
         device_class=BinarySensorDeviceClass.RUNNING,
         requires_obd=True,
         extra_attributes=["precondition_starting"],
+    ),
+    MeatPiBinarySensorEntityDescription(
+        # A remote command is queued or replaying on the device.
+        key="remote_climate_active",
+        translation_key="remote_climate_active",
+        device_class=BinarySensorDeviceClass.RUNNING,
+        requires_obd=True,
+    ),
+    MeatPiBinarySensorEntityDescription(
+        # The device heard the car's I-CAN heartbeat: climate start/stop need
+        # it, and the requirement is independent bus mode.
+        key="climate_ican_heartbeat",
+        translation_key="climate_ican_heartbeat",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        requires_obd=True,
+    ),
+    MeatPiBinarySensorEntityDescription(
+        key="pin_configured",
+        translation_key="pin_configured",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        requires_obd=True,
     ),
     MeatPiBinarySensorEntityDescription(
         key="ecu_status",

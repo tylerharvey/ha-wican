@@ -9,7 +9,7 @@ from homeassistant.components.diagnostics import REDACTED, async_redact_data
 from homeassistant.const import CONF_TOKEN, CONF_WEBHOOK_ID
 from homeassistant.helpers import entity_registry as er
 
-from .const import CONF_READS_PUSH_REPLY
+from .const import CONF_READS_PUSH_REPLY, CONF_REMOTE_PIN
 from .device_tls import entry_fingerprint, format_fingerprint
 from .history import HistorySync
 
@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 # webhook_url embeds the webhook secret in its path; vpn_ip can be a
 # publicly routable address for the device; the token is the app token of
 # a device with an admin password (the password itself is never stored).
-TO_REDACT = {CONF_WEBHOOK_ID, CONF_TOKEN, "webhook_url", "vpn_ip"}
+TO_REDACT = {CONF_WEBHOOK_ID, CONF_TOKEN, CONF_REMOTE_PIN, "webhook_url", "vpn_ip"}
 
 # Entity attributes dumped with each state: the device tracker carries the
 # vehicle's location, which HA treats as sensitive in diagnostics.
@@ -176,7 +176,7 @@ async def async_get_config_entry_diagnostics(
             "entry_id": config_entry.entry_id,
             "unique_id": config_entry.unique_id,
             "data": entry_data,
-            "options": dict(config_entry.options),
+            "options": async_redact_data(dict(config_entry.options), TO_REDACT),
         },
         "device_info": {
             "device_type": config_entry.data.get("device_type"),

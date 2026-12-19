@@ -47,3 +47,58 @@ keep_awake:
       default: true
       selector:
         boolean:
+
+remote_climate_start:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: wican
+    temperature:
+      required: false
+      default: 22.0
+      selector:
+        number:
+          min: 14
+          max: 32
+          step: 0.5
+          mode: box
+          unit_of_measurement: °C
+    options:
+      required: false
+      default: []
+      selector:
+        select:
+          multiple: true
+          options:
+            - label: Front defrost
+              value: front_defrost
+            - label: Rear and side defrost
+              value: rear_defrost
+            - label: Steering-wheel heat
+              value: steering_wheel_heat
+
+remote_climate_stop:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: wican
+
+remote_lock:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: wican
+
+remote_unlock:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: wican

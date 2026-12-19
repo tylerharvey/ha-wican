@@ -300,6 +300,45 @@ SERVICE_KEEP_AWAKE = "keep_awake"
 ATTR_WAKE_AFTER = "wake_after"
 ATTR_DURATION = "duration"
 ATTR_POLL = "poll"  # keep_awake: the car stays polled meanwhile (on unless said)
+
+# Remote climate commands (preconditioning firmware). The firmware replays its
+# head-unit sequences on demand and takes the command index, setpoint and
+# option bitmask in the query of POST /precondition_climate_start. Every
+# command needs the remote PIN set on the device in the X-Remote-Pin header.
+CONF_REMOTE_PIN = "remote_pin"
+REMOTE_PIN_MIN_LENGTH = 6
+REMOTE_PIN_MAX_LENGTH = 32
+REMOTE_COMMAND_PATH = "/precondition_climate_start"
+REMOTE_COMMAND_TIMEOUT = 10  # seconds
+REMOTE_COMMAND_START = 0
+REMOTE_COMMAND_STOP = 1
+REMOTE_COMMAND_LOCK = 2
+REMOTE_COMMAND_UNLOCK = 3
+REMOTE_COMMAND_LABELS = {
+    REMOTE_COMMAND_START: "start",
+    REMOTE_COMMAND_STOP: "stop",
+    REMOTE_COMMAND_LOCK: "lock",
+    REMOTE_COMMAND_UNLOCK: "unlock",
+}
+REMOTE_SETPOINT_MIN_C = 14.0
+REMOTE_SETPOINT_MAX_C = 32.0
+REMOTE_SETPOINT_DEFAULT_C = 22.0
+REMOTE_CLIMATE_OPTION_BITS = {
+    "front_defrost": 0x01,
+    "rear_defrost": 0x02,
+    "steering_wheel_heat": 0x04,
+}
+REMOTE_CLIMATE_OPTIONS = tuple(REMOTE_CLIMATE_OPTION_BITS)
+SERVICE_REMOTE_CLIMATE_START = "remote_climate_start"
+SERVICE_REMOTE_CLIMATE_STOP = "remote_climate_stop"
+SERVICE_REMOTE_LOCK = "remote_lock"
+SERVICE_REMOTE_UNLOCK = "remote_unlock"
+ATTR_TEMPERATURE = "temperature"
+ATTR_CLIMATE_OPTIONS = "options"
+REMOTE_CLIMATE_START_KEY = "remote_climate_start"
+REMOTE_CLIMATE_STOP_KEY = "remote_climate_stop"
+REMOTE_LOCK_KEY = "remote_lock"
+REMOTE_UNLOCK_KEY = "remote_unlock"
 # The push's status keys about sleep.
 STATUS_SLEEP_STATE = "sleep_state"
 STATUS_SLEEP_CAUSE = "sleep_cause"
@@ -463,6 +502,8 @@ STATUS_POLL_ALLOWED_KEYS = frozenset(
         "battery_soc_valid", "battery_soc_pct", "battery_soc_age_ms",
         "can_ready_state", "egmp_car_model_detected",
         "precondition_requested", "precondition_active", "precondition_starting",
+        "remote_climate_active", "climate_ican_heartbeat",
+        "remote_climate_status", "pin_configured",
         "uptime", "uptime_sec",
         "ecu_status", "obd_chip_status", "ble_status", "ble_power",
         # CAN / device config
@@ -473,7 +514,7 @@ STATUS_POLL_ALLOWED_KEYS = frozenset(
         # battery alert config (non-secret fields only)
         "batt_alert", "batt_alert_volt", "batt_alert_protocol",
         "batt_alert_topic", "batt_alert_time",
-    }
+    },
 )
 
 # Device availability: mark entities unavailable when the device has not pushed
