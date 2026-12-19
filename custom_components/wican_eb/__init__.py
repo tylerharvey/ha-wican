@@ -3000,7 +3000,7 @@ class WicanStaticView(HomeAssistantView):
     """The integration's frontend files (the GPS track card)."""
 
     url = FRONTEND_STATIC_URL + "/{filename}"
-    name = "wican:static"
+    name = f"{DOMAIN}:static"
     requires_auth = False
 
     async def get(self, request: web.Request, filename: str) -> web.StreamResponse:

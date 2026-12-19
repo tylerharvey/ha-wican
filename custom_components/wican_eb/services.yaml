@@ -4,7 +4,7 @@ save_gpx:
       required: true
       selector:
         device:
-          integration: wican
+          integration: wican_eb
     hours:
       required: false
       default: 24
@@ -21,7 +21,7 @@ sleep:
       required: true
       selector:
         device:
-          integration: wican
+          integration: wican_eb
     wake_after:
       required: false
       selector:
@@ -34,7 +34,7 @@ keep_awake:
       required: true
       selector:
         device:
-          integration: wican
+          integration: wican_eb
     duration:
       required: true
       default:
@@ -54,7 +54,7 @@ remote_climate_start:
       required: true
       selector:
         device:
-          integration: wican
+          integration: wican_eb
     temperature:
       required: false
       default: 22.0
@@ -85,7 +85,7 @@ remote_climate_stop:
       required: true
       selector:
         device:
-          integration: wican
+          integration: wican_eb
 
 remote_lock:
   fields:
@@ -93,7 +93,7 @@ remote_lock:
       required: true
       selector:
         device:
-          integration: wican
+          integration: wican_eb
 
 remote_unlock:
   fields:
@@ -101,4 +101,4 @@ remote_unlock:
       required: true
       selector:
         device:
-          integration: wican
+          integration: wican_eb
