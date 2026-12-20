@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from datetime import timedelta
 import logging
+import re
 import time
 from typing import TYPE_CHECKING, Any, cast
 
@@ -30,21 +31,53 @@ UPDATE_INTERVAL = timedelta(seconds=GITHUB_RELEASES_UPDATE_INTERVAL)
 
 _SHARED_FETCH_KEY = f"{DOMAIN}_releases_shared_fetch"
 
-# WiCAN firmware ships in three hardware streams, distinguished by the
-# version-tag suffix letter: v4.45p (PRO), v4.13u (USB), v4.46 (OBD).
+# Preconditioning firmware ships the EB-FD (esp32s3) and OBD (esp32c3)
+# builds as assets of the same release.
 STREAM_PRO = "pro"
 STREAM_USB = "usb"
 STREAM_OBD = "obd"
+STREAM_EB_FD = "eb-fd"
+STREAM_UNKNOWN = ""
 
 
 def hardware_stream(hw_version: Any) -> str:
-    """Classify a device's hardware version string into a firmware stream."""
-    hw = str(hw_version or "").lower()
-    if "pro" in hw:
-        return STREAM_PRO
-    if "usb" in hw:
-        return STREAM_USB
-    return STREAM_OBD
+    """Map the preconditioning firmware's hardware version to its build."""
+    hw = re.sub(r"[^a-z0-9]+", "-", str(hw_version or "").lower()).strip("-")
+    if hw in {STREAM_EB_FD, "wican-eb-fd"} or hw.startswith("wican-eb-fd-"):
+        return STREAM_EB_FD
+    if hw in {STREAM_OBD, "wican-obd"} or hw.startswith("wican-obd-"):
+        return STREAM_OBD
+    return STREAM_UNKNOWN
+
+
+def firmware_asset_stream(asset: Any) -> str:
+    """The build an asset belongs to, or unknown for stock/legacy assets."""
+    if not isinstance(asset, dict):
+        return STREAM_UNKNOWN
+    name = str(asset.get("name") or "").strip().lower()
+    if not name.startswith("wican-fw_") or not name.endswith(".bin"):
+        return STREAM_UNKNOWN
+    tokens = name.removeprefix("wican-fw_").removesuffix(".bin").split("_")
+    if not tokens:
+        return STREAM_UNKNOWN
+    if any(token in {"pro", "usb", "custom"} for token in tokens[1:]):
+        return STREAM_UNKNOWN
+    if tokens[0] in {STREAM_EB_FD, STREAM_OBD}:
+        return tokens[0]
+    return STREAM_UNKNOWN
+
+
+def firmware_asset_for_hardware(
+    assets: Any, hw_version: Any,
+) -> dict[str, Any] | None:
+    """Pick the current release asset for a device's hardware version."""
+    stream = hardware_stream(hw_version)
+    if not stream or not isinstance(assets, list):
+        return None
+    for asset in assets:
+        if firmware_asset_stream(asset) == stream:
+            return cast("dict[str, Any]", asset)
+    return None
 
 
 def release_stream(release: dict[str, Any]) -> str:

@@ -133,18 +133,18 @@ async def test_late_learned_hw_version_retargets_release_stream(
     mock_webhook_data: dict,
     hass_client,
 ) -> None:
-    """PRO hardware revealed on first push retargets the release stream.
+    """EB-FD hardware revealed on first push retargets the release stream.
 
     Regression: the releases coordinator's stream was frozen at setup from
     entry.data["hw_version"], which a manually added device does not have
-    until its first webhook push — so a PRO device tracked the standard
-    (OBD) release stream until HA restart.
+    until its first webhook push — so an EB-FD device tracked no stream
+    until HA restart.
     """
     entry = init_integration
-    assert entry.runtime_data.github_coordinator._stream == "obd"
+    assert entry.runtime_data.github_coordinator._stream == ""
 
     payload = dict(mock_webhook_data)
-    payload["status"] = {**payload["status"], "hw_version": "WiCAN PRO v2.0"}
+    payload["status"] = {**payload["status"], "hw_version": "WiCAN-EB-FD"}
 
     client = await hass_client()
     with patch(
@@ -158,7 +158,7 @@ async def test_late_learned_hw_version_retargets_release_stream(
         await hass.async_block_till_done()
 
     assert resp.status == 204
-    assert entry.runtime_data.github_coordinator._stream == "pro"
+    assert entry.runtime_data.github_coordinator._stream == "eb-fd"
     assert mock_refresh.await_count == 1
 
 

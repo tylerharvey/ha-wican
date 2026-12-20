@@ -39,6 +39,7 @@ from .exceptions import (
     FirmwareUploadError,
     FirmwareVersionNotFoundError,
 )
+from .github_releases import firmware_asset_for_hardware, hardware_stream
 from .helpers import (
     device_auth_headers,
     note_device_auth_required,
@@ -379,7 +380,7 @@ class MeatPiUpdateEntity(MeatPiEntity, UpdateEntity):
                 f"Failed to fetch GitHub releases: {err}",
             ) from err
 
-    async def _download_firmware(self, version: str) -> tuple[bytes, str]:  # noqa: C901, PLR0912, PLR0915
+    async def _download_firmware(self, version: str) -> tuple[bytes, str]:  # noqa: C901
         """Download firmware binary from GitHub release assets.
 
         Args:
@@ -411,9 +412,6 @@ class MeatPiUpdateEntity(MeatPiEntity, UpdateEntity):
                 f"No assets found in release {version}",
             )
 
-        # Fork: preconditioning releases carry two assets:
-        # - wican-fw_obd_*.bin     WiCAN original (esp32c3)
-        # - wican-fw_custom_*.bin  customised MITM board (esp32s3)
         data = self.coordinator.data or {}
         status = data.get("status", {})
         hw_version = (
@@ -421,20 +419,12 @@ class MeatPiUpdateEntity(MeatPiEntity, UpdateEntity):
             or self.config_entry.data.get("hw_version")
             or ""
         )
-        wants_custom = "custom" in str(hw_version).lower()
-        firmware_asset = None
-        for asset in assets:
-            name = str(asset.get("name", "")).lower()
-            if not name.endswith(".bin"):
-                continue
-            if ("custom" in name) == wants_custom:
-                firmware_asset = asset
-                break
-
+        firmware_asset = firmware_asset_for_hardware(assets, hw_version)
         if not firmware_asset:
-            device_type = "custom" if wants_custom else "OBD"
             raise FirmwareVersionNotFoundError(
-                f"No {device_type} firmware found in release {version}",
+                f"No firmware for hardware {hw_version or 'unknown'} "
+                f"({hardware_stream(hw_version) or 'unknown'}) "
+                f"found in release {version}",
             )
 
         download_url = firmware_asset.get("browser_download_url")

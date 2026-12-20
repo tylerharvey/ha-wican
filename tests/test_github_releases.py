@@ -539,11 +539,14 @@ def test_release_stream_classification(release: dict, expected: str) -> None:
 @pytest.mark.parametrize(
     ("hw_version", "expected"),
     [
-        ("WiCAN PRO v2.0", "pro"),
-        ("WiCAN-USB v1.4", "usb"),
-        ("v3.1", "obd"),
-        (None, "obd"),
-        ("", "obd"),
+        ("WiCAN-EB-FD", "eb-fd"),
+        ("WiCAN-OBD", "obd"),
+        ("WiCAN-PROTO", ""),
+        ("WiCAN PRO v2.0", ""),
+        ("WiCAN-USB v1.4", ""),
+        ("v3.1", ""),
+        (None, ""),
+        ("", ""),
     ],
 )
 def test_hardware_stream_classification(hw_version, expected: str) -> None:
