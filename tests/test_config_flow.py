@@ -538,6 +538,37 @@ async def test_options_flow_form_serializes_for_frontend(
     assert CONF_REMOTE_PIN in {field["name"] for field in fields}
 
 
+async def test_options_flow_does_not_echo_stored_pin(
+    hass: HomeAssistant,
+) -> None:
+    """The stored PIN is not sent back as the field default."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            CONF_WEBHOOK_ID: "test_webhook",
+            "mdns": "http://wican_test.local:80",
+        },
+        options={"post_interval": 15, CONF_REMOTE_PIN: "246810"},
+    )
+    entry.add_to_hass(hass)
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["type"] == FlowResultType.FORM
+    assert "246810" not in str(result["data_schema"])
+    fields = probatio.to_field_list(
+        result["data_schema"], custom_serializer=cv.custom_serializer,
+    )
+    pin_field = next(field for field in fields if field["name"] == CONF_REMOTE_PIN)
+    assert pin_field.get("default") in (None, "")
+
+    result2 = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        user_input={"post_interval": 30, CONF_REMOTE_PIN: ""},
+    )
+    assert result2["type"] == FlowResultType.CREATE_ENTRY
+    assert entry.options[CONF_REMOTE_PIN] == "246810"
+
+
 async def test_options_flow_rejects_invalid_pin(
     hass: HomeAssistant,
 ) -> None:

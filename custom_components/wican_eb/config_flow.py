@@ -920,7 +920,7 @@ class MeatPiOptionsFlow(config_entries.OptionsFlow):
                 ): bool,
                 vol.Optional(
                     CONF_REMOTE_PIN,
-                    default=options.get(CONF_REMOTE_PIN, ""),
+                    default="",
                 ): TextSelector(
                     TextSelectorConfig(type=TextSelectorType.PASSWORD),
                 ),
