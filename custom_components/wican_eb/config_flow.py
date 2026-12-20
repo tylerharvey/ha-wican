@@ -594,7 +594,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             data=data,
             description_placeholders={
                 "webhook_url": data["webhook_url"],
-                "docs_url": "https://github.com/meatpiHQ/wican-fw",
+                "docs_url": "https://github.com/tylerharvey/ha-wican",
             },
         )
 

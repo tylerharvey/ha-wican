@@ -3,7 +3,7 @@
 
 # MeatPi Integration Quality Scale Assessment
 # (brand: MeatPi; devices: WiCAN OBD/USB/Pro, ESPNetlink upcoming;
-#  HA domain remains `wican` — see notes/MEATPI_INTEGRATION_PLAN.md D1)
+#  HA domain is `wican_eb` — see notes/MEATPI_INTEGRATION_PLAN.md D1)
 # Current: Platinum on the code side — all three Platinum rules verified
 # (strict mypy with normal import following; injected websession; all-async
 # I/O). The `brands` logo/icon PR to home-assistant/brands remains the only
@@ -11,8 +11,8 @@
 # 2026-07 robustness audit: all findings fixed (notes/ROBUSTNESS_AUDIT_2026-07.md)
 
 integration: meatpi (brand)
-domain: wican
-version: "3.0.0"
+domain: wican_eb
+version: "3.0.0.3"
 assessed_date: "2026-07-11"
 
 # Quality Scale Levels:
@@ -540,13 +540,13 @@ maintenance:
     maintainability: "High - clear architecture, good documentation"
     
   versioning:
-    current: "2.0.0"
+    current: "3.0.0.3"
     config_flow_version: 1
     config_flow_minor_version: 1
     
   issue_tracking:
-    repository: "https://github.com/meatpiHQ/ha-wican"
-    issue_tracker: "https://github.com/meatpiHQ/ha-wican/issues"
+    repository: "https://github.com/tylerharvey/ha-wican"
+    issue_tracker: "https://github.com/tylerharvey/ha-wican/issues"
 
 # ============================================================================
 # CONCLUSION

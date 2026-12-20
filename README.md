@@ -40,7 +40,7 @@ and keeps the changes below on top of it.
   [L1Z3/wicant-i-precondition](https://github.com/L1Z3/wicant-i-precondition/releases),
   prereleases included, instead of stock meatPi firmware, which would remove
   preconditioning if installed. It reads the installed version from `git_version`,
-  offers nothing on a branch build, and picks the custom or OBD asset to match the
+  offers nothing on a branch build, and picks the EB-FD or OBD asset to match the
   hardware. Upstream's "firmware too old" repair is turned off, since it points at
   stock firmware.
 - **Follows DHCP moves.** A configured device that takes a new DHCP lease gets its
@@ -228,7 +228,7 @@ ones from Home Assistant with the next push, unless the webhook is pinned.
 ### Install via HACS
 1. Add this repository to HACS as a custom repository
    ([guide](https://www.hacs.xyz/docs/faq/custom_repositories/)):
-   - Repository URL: `https://github.com/meatpiHQ/ha-wican`
+   - Repository URL: `https://github.com/tylerharvey/ha-wican`
    - Type: `Integration`
 2. Download the MeatPi (WiCAN) integration in HACS.
 3. Restart Home Assistant.
@@ -236,7 +236,7 @@ ones from Home Assistant with the next push, unless the webhook is pinned.
 
 ### Install via My Home Assistant
 1. Use this link:
-   [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=meatpiHQ&repository=ha-wican&category=integration)
+   [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=tylerharvey&repository=ha-wican&category=integration)
 2. Restart Home Assistant.
 3. Continue with **Configuration** below.
 

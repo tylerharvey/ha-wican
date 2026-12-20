@@ -251,7 +251,7 @@
         name: "WiCAN GPS track",
         description: "The track a WiCAN recorded on its SD card, from the device's GPX export",
         preview: false,
-        documentationURL: "https://github.com/meatpiHQ/ha-wican#the-gps-track-gpx",
+        documentationURL: "https://github.com/tylerharvey/ha-wican#the-gps-track-gpx",
       });
     }
   };
