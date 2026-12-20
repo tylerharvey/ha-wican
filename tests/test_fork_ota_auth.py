@@ -67,6 +67,18 @@ def _entity(sim: Any, hass: HomeAssistant) -> MeatPiUpdateEntity:
     return entity
 
 
+async def test_ota_host_candidates_use_the_device_address_list(
+    hass: HomeAssistant, hass_client: Any, aioclient_mock: Any,
+) -> None:
+    """The upload tries the same ordered addresses as every other request."""
+    sim = await _device(hass, hass_client, aioclient_mock)
+    entity = _entity(sim, hass)
+
+    assert entity._ota_host_candidates() == (  # noqa: SLF001
+        sim.entry.runtime_data.coordinator.device_base_urls()
+    )
+
+
 async def test_upload_after_a_dead_address_carries_token_and_certificate(
     hass: HomeAssistant, hass_client: Any, aioclient_mock: Any,
 ) -> None:

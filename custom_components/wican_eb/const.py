@@ -326,6 +326,7 @@ REMOTE_CLIMATE_OPTION_BITS = {
     "rear_defrost": 0x02,
     "steering_wheel_heat": 0x04,
 }
+REMOTE_CLIMATE_OPTION_MASK = sum(REMOTE_CLIMATE_OPTION_BITS.values())
 REMOTE_CLIMATE_OPTIONS = tuple(REMOTE_CLIMATE_OPTION_BITS)
 SERVICE_REMOTE_CLIMATE_START = "remote_climate_start"
 SERVICE_REMOTE_CLIMATE_STOP = "remote_climate_stop"

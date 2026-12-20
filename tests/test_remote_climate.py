@@ -122,9 +122,15 @@ def test_command_params_and_options() -> None:
         REMOTE_COMMAND_LOCK,
         REMOTE_COMMAND_UNLOCK,
     ):
-        assert remote_command_params(command) == {"c": str(command)}
+        assert remote_command_params(
+            command, temperature=99, options=0xFFFF,
+        ) == {"c": str(command)}
     with pytest.raises(ValueError, match="Temperature must be between"):
         remote_command_params(REMOTE_COMMAND_START, temperature=33)
+    with pytest.raises(ValueError, match="Unknown remote climate option bits"):
+        remote_command_params(REMOTE_COMMAND_START, options=0x08)
+    with pytest.raises(ValueError, match="Unknown remote climate option bits"):
+        remote_command_params(REMOTE_COMMAND_START, options=-1)
     with pytest.raises(ValueError, match="Unknown remote climate option"):
         climate_options_mask(["sunroof"])
 
@@ -254,6 +260,50 @@ async def test_device_refusals_become_errors(  # noqa: PLR0917
             blocking=True,
         )
     assert caught.value.translation_key == key
+
+
+async def test_admin_auth_401_starts_reauthentication(
+    hass: HomeAssistant,
+    hass_client: Any,
+    aioclient_mock: Any,
+) -> None:
+    """A 401 that is not about the remote PIN asks for the admin password."""
+    sim = await _device(hass, hass_client, aioclient_mock)
+    device_id = _device_id(hass, sim.entry.entry_id)
+    _mock_command(aioclient_mock, sim, status=401, text="Unauthorized")
+
+    with pytest.raises(HomeAssistantError) as caught:
+        await hass.services.async_call(
+            DOMAIN,
+            SERVICE_REMOTE_LOCK,
+            {"device_id": device_id},
+            blocking=True,
+        )
+    await hass.async_block_till_done()
+
+    assert caught.value.translation_key == "device_auth_required"
+    assert sim.entry.runtime_data.auth_required
+
+
+async def test_oversized_200_answer_is_success(
+    hass: HomeAssistant,
+    hass_client: Any,
+    aioclient_mock: Any,
+) -> None:
+    """An oversized answer is still a queued command, with a generic message."""
+    sim = await _device(hass, hass_client, aioclient_mock)
+    device_id = _device_id(hass, sim.entry.entry_id)
+    _mock_command(aioclient_mock, sim, text="x" * 5000)
+
+    response = await hass.services.async_call(
+        DOMAIN,
+        SERVICE_REMOTE_LOCK,
+        {"device_id": device_id},
+        blocking=True,
+        return_response=True,
+    )
+
+    assert response == {"message": "Remote command requested"}
 
 
 async def test_remote_status_keys_reach_the_coordinator() -> None:

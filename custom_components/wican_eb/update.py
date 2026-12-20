@@ -187,34 +187,9 @@ class MeatPiUpdateEntity(MeatPiEntity, UpdateEntity):
                 installed,
             )
             return installed
-        # Compared verbatim against git_version; _normalize_version() strips
-        # trailing "p"/"u" markers that only exist in stock meatPi tags.
+        # Compared verbatim against git_version; the preconditioning tags carry
+        # their own build suffixes (for example "_eb-0.1.2-beta").
         return _tag_version(self._github_coordinator.data) or None
-
-    def _normalize_version(self, version: str | None) -> str | None:
-        """Normalize version string by removing device-specific suffixes.
-
-        Device firmware versions are reported without suffixes (e.g., "4.46"),
-        but GitHub releases include suffixes (e.g., "4.45p" for PRO, "4.13u" for USB).
-        Strip these suffixes to enable proper version comparison.
-
-        Examples:
-            "4.45p" -> "4.45"  (PRO)
-            "4.13u" -> "4.13"  (USB)
-            "4.46"  -> "4.46"  (already normalized)
-        """
-        # The device-reported version flows in unvalidated from the webhook
-        # payload; tolerate a firmware that serializes it as a number and
-        # treat anything else as unknown.
-        if isinstance(version, (int, float)) and not isinstance(version, bool):
-            version = str(version)
-        if version is not None and not isinstance(version, str):
-            return None
-        if not version:
-            return version
-        # Remove common suffixes: 'p' (PRO), 'u' (USB) — either case, so a
-        # maintainer tagging v4.45P cannot leave an eternal update offered.
-        return version.rstrip("puPU")
 
     @property
     def release_url(self) -> str | None:
@@ -557,28 +532,7 @@ class MeatPiUpdateEntity(MeatPiEntity, UpdateEntity):
 
     def _ota_host_candidates(self) -> list[str]:
         """Return the ordered device base URLs to try for an OTA upload."""
-        runtime = self.config_entry.runtime_data
-        data = self.config_entry.data
-
-        candidates = (
-            runtime.device_ip,
-            runtime.cached_resolved_ip,
-            runtime.device_host,
-            data.get("host"),
-            data.get("mdns"),
-        )
-
-        hosts: list[str] = []
-        for candidate in candidates:
-            if not candidate:
-                continue
-            base = str(candidate).strip()
-            if not base.startswith(("http://", "https://")):
-                base = f"http://{base}"
-            base = base.rstrip("/")
-            if base not in hosts:
-                hosts.append(base)
-        return hosts
+        return self.coordinator.device_base_urls()
 
     async def _upload_firmware_to_host(
         self, device_host: str, firmware_data: bytes, firmware_filename: str,

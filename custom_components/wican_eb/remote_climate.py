@@ -22,6 +22,7 @@ from .const import (
     CONF_REMOTE_PIN,
     DOMAIN,
     REMOTE_CLIMATE_OPTION_BITS,
+    REMOTE_CLIMATE_OPTION_MASK,
     REMOTE_COMMAND_LABELS,
     REMOTE_COMMAND_PATH,
     REMOTE_COMMAND_START,
@@ -31,7 +32,7 @@ from .const import (
     REMOTE_SETPOINT_MIN_C,
 )
 from .device_tls import device_request
-from .exceptions import MeatPiApiCertificateError
+from .exceptions import MeatPiApiAuthError, MeatPiApiCertificateError
 from .helpers import (
     api_command_error,
     async_read_capped,
@@ -45,6 +46,7 @@ if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
 
 _ANSWER_MAX_BYTES = 2048
+_OVERSIZED_ANSWER = "Remote command requested"
 
 
 def climate_options_mask(options: Iterable[str] | None) -> int:
@@ -67,12 +69,19 @@ def remote_command_params(
     """The query parameters of one remote command."""
     if command not in REMOTE_COMMAND_LABELS:
         raise ValueError(f"Unknown remote command: {command}")
-    if not REMOTE_SETPOINT_MIN_C <= temperature <= REMOTE_SETPOINT_MAX_C:
-        raise ValueError(
-            f"Temperature must be between {REMOTE_SETPOINT_MIN_C} and {REMOTE_SETPOINT_MAX_C} C",
-        )
     params = {"c": str(command)}
     if command == REMOTE_COMMAND_START:
+        if not REMOTE_SETPOINT_MIN_C <= temperature <= REMOTE_SETPOINT_MAX_C:
+            raise ValueError(
+                f"Temperature must be between {REMOTE_SETPOINT_MIN_C} and {REMOTE_SETPOINT_MAX_C} C",
+            )
+        if (
+            isinstance(options, bool)
+            or not isinstance(options, int)
+            or options < 0
+            or options & ~REMOTE_CLIMATE_OPTION_MASK
+        ):
+            raise ValueError(f"Unknown remote climate option bits: {options}")
         tenths = round(temperature * 10)
         params["t"] = f"{tenths // 10}.{tenths % 10}"
         if options:
@@ -80,13 +89,25 @@ def remote_command_params(
     return params
 
 
-def _device_error(status: int, body: str) -> HomeAssistantError:
+def _device_error(
+    hass: HomeAssistant, entry: ConfigEntry[Any], status: int, body: str,
+) -> HomeAssistantError:
     """The error for an answer the device gave a remote command."""
     message = body.strip()
     lowered = message.lower()
     if status == 401:
-        key = "remote_pin_required" if "required" in lowered else "remote_pin_incorrect"
-        return HomeAssistantError(translation_domain=DOMAIN, translation_key=key)
+        if "pin" in lowered:
+            key = (
+                "remote_pin_required"
+                if "required" in lowered
+                else "remote_pin_incorrect"
+            )
+            return HomeAssistantError(translation_domain=DOMAIN, translation_key=key)
+        return api_command_error(
+            hass,
+            entry,
+            MeatPiApiAuthError(message or "HTTP 401"),
+        )
     if status == 409:
         if "set a remote-command pin" in lowered:
             return HomeAssistantError(
@@ -155,7 +176,11 @@ async def async_request_remote_command(
                     **tls,
                 ) as response:
                     raw = await async_read_capped(response, _ANSWER_MAX_BYTES)
-                    body = raw.decode("utf-8", errors="replace") if raw is not None else ""
+                    body = (
+                        raw.decode("utf-8", errors="replace")
+                        if raw is not None
+                        else ""
+                    )
                     status = response.status
         except ServerFingerprintMismatch as err:
             raise api_command_error(
@@ -172,11 +197,11 @@ async def async_request_remote_command(
             continue
 
         if status == 200:
-            return body
+            return body if raw is not None else _OVERSIZED_ANSWER
         if status == 404:
             saw_not_found = True
             continue
-        raise _device_error(status, body)
+        raise _device_error(hass, entry, status, body)
 
     if saw_not_found:
         raise HomeAssistantError(
