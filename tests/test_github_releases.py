@@ -12,14 +12,13 @@ from homeassistant.helpers.update_coordinator import UpdateFailed
 from custom_components.wican_eb.github_releases import (
     GitHubReleasesCoordinator,
     hardware_stream,
-    release_stream,
 )
 
 
 @pytest.fixture
 def mock_github_releases():
     """Return mock GitHub releases data (standard WiCAN)."""
-    return [
+    releases = [
         {
             "tag_name": "v4.45",
             "name": "WiCAN Firmware v4.45",
@@ -45,6 +44,9 @@ def mock_github_releases():
             "draft": False,
         },
     ]
+    for release in releases:
+        release["assets"] = [{"name": "wican-fw_obd_v445.bin"}]
+    return releases
 
 
 @pytest.fixture
@@ -88,23 +90,22 @@ def mock_github_releases_mixed():
 
 async def test_github_coordinator_initialization(hass: HomeAssistant) -> None:
     """Test GitHub releases coordinator initialization."""
-    coordinator = GitHubReleasesCoordinator(hass, stream="obd")
+    coordinator = GitHubReleasesCoordinator(hass)
 
     assert coordinator is not None
     assert coordinator.name == "MeatPi firmware releases"
     assert coordinator.update_interval.total_seconds() == 3600  # 1 hour
-    assert coordinator._stream == "obd"
+    assert coordinator._stream == ""
 
-    # Test PRO initialization
-    pro_coordinator = GitHubReleasesCoordinator(hass, stream="pro")
-    assert pro_coordinator._stream == "pro"
+    eb_fd_coordinator = GitHubReleasesCoordinator(hass, stream="eb-fd")
+    assert eb_fd_coordinator._stream == "eb-fd"
 
 
 async def test_fetch_latest_stable_release(
     hass: HomeAssistant, mock_github_releases: list
 ) -> None:
     """Test fetching latest stable release."""
-    coordinator = GitHubReleasesCoordinator(hass)
+    coordinator = GitHubReleasesCoordinator(hass, stream="obd")
 
     with patch(
         "custom_components.wican_eb.github_releases.async_get_clientsession"
@@ -325,7 +326,7 @@ async def test_coordinator_caches_data(
     hass: HomeAssistant, mock_github_releases: list
 ) -> None:
     """Test coordinator caches fetched data."""
-    coordinator = GitHubReleasesCoordinator(hass)
+    coordinator = GitHubReleasesCoordinator(hass, stream="obd")
 
     with patch(
         "custom_components.wican_eb.github_releases.async_get_clientsession"
@@ -354,7 +355,7 @@ async def test_release_data_structure(
     hass: HomeAssistant, mock_github_releases: list
 ) -> None:
     """Test that release data structure is preserved."""
-    coordinator = GitHubReleasesCoordinator(hass)
+    coordinator = GitHubReleasesCoordinator(hass, stream="obd")
 
     with patch(
         "custom_components.wican_eb.github_releases.async_get_clientsession"
@@ -516,27 +517,6 @@ async def test_pro_detection_case_insensitive(hass: HomeAssistant) -> None:
 
 
 @pytest.mark.parametrize(
-    ("release", "expected"),
-    [
-        ({"tag_name": "v4.45p", "name": ""}, "pro"),
-        ({"tag_name": "v4.44P", "name": ""}, "pro"),
-        ({"tag_name": "v4.13u", "name": ""}, "usb"),
-        ({"tag_name": "v4.13U", "name": ""}, "usb"),
-        ({"tag_name": "v4.46", "name": ""}, "obd"),
-        # A bare "P"-substring match would misclassify this as PRO.
-        ({"tag_name": "v4.50-patch1", "name": "hotfix"}, "obd"),
-        # Name is the fallback when the tag carries no suffix.
-        ({"tag_name": "v4.45", "name": "WiCAN PRO Firmware"}, "pro"),
-        ({"tag_name": "", "name": "WiCAN USB build"}, "usb"),
-        ({"tag_name": None, "name": None}, "obd"),
-    ],
-)
-def test_release_stream_classification(release: dict, expected: str) -> None:
-    """A release's stream comes from the tag suffix letter, then the name."""
-    assert release_stream(release) == expected
-
-
-@pytest.mark.parametrize(
     ("hw_version", "expected"),
     [
         ("WiCAN-EB-FD", "eb-fd"),
@@ -585,8 +565,8 @@ async def test_set_stream_reports_changes(hass: HomeAssistant) -> None:
     """set_stream returns True only when the stream actually changes."""
     coordinator = GitHubReleasesCoordinator(hass, stream="obd")
     assert coordinator.set_stream("obd") is False
-    assert coordinator.set_stream("pro") is True
-    assert coordinator._stream == "pro"
+    assert coordinator.set_stream("eb-fd") is True
+    assert coordinator._stream == "eb-fd"
 
 
 async def test_non_list_github_body_fails_gracefully(hass: HomeAssistant) -> None:
@@ -694,7 +674,12 @@ async def test_releases_fetch_failure_not_cached(
     from aiohttp import ClientError as AioClientError
 
     releases = [
-        {"tag_name": "v4.46", "name": "WiCAN v4.46", "prerelease": False},
+        {
+            "tag_name": "v4.46",
+            "name": "WiCAN v4.46",
+            "prerelease": False,
+            "assets": [{"name": "wican-fw_obd_v446.bin"}],
+        },
     ]
 
     with patch(

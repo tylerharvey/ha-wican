@@ -33,8 +33,6 @@ _SHARED_FETCH_KEY = f"{DOMAIN}_releases_shared_fetch"
 
 # Preconditioning firmware ships the EB-FD (esp32s3) and OBD (esp32c3)
 # builds as assets of the same release.
-STREAM_PRO = "pro"
-STREAM_USB = "usb"
 STREAM_OBD = "obd"
 STREAM_EB_FD = "eb-fd"
 STREAM_UNKNOWN = ""
@@ -80,80 +78,25 @@ def firmware_asset_for_hardware(
     return None
 
 
-def release_stream(release: dict[str, Any]) -> str:
-    """Classify a GitHub release into a firmware stream.
-
-    The tag suffix letter is authoritative (v4.45p / v4.13u / v4.46);
-    the release name is the fallback. A bare substring match on "p"
-    would misclassify tags like v4.50-patch1 as PRO.
-    """
-    tag = str(release.get("tag_name") or "").strip().lower()
-    tag = tag.removeprefix("v")
-    if tag.endswith("p"):
-        return STREAM_PRO
-    if tag.endswith("u"):
-        return STREAM_USB
-    name = str(release.get("name") or "").lower()
-    if "pro" in name:
-        return STREAM_PRO
-    if "usb" in name:
-        return STREAM_USB
-    return STREAM_OBD
-
-
-def _has_bin_asset(assets: list[Any], stream: str) -> bool:
-    """True when the asset list carries a firmware .bin for the stream.
-
-    Mirrors the device firmware naming: wican-fw_obd_pro_vXXXp.bin (PRO),
-    wican-fw_usb_vXXXu.bin (USB), wican-fw_obd_vXXX.bin (OBD).
-    """
-    for asset in assets:
-        if not isinstance(asset, dict):
-            continue
-        name = str(asset.get("name") or "").lower()
-        if not name.endswith(".bin"):
-            continue
-        has_pro = "pro" in name
-        has_usb = "usb" in name and not has_pro
-        has_obd = "obd" in name and not has_usb and not has_pro
-        if (
-            (stream == STREAM_PRO and has_pro)
-            or (stream == STREAM_USB and has_usb)
-            or (stream == STREAM_OBD and has_obd)
-        ):
-            return True
-    return False
-
-
 def release_matches_stream(release: dict[str, Any], stream: str) -> bool:
-    """True when a release can serve a device of the given stream.
-
-    PRO firmware ships in dedicated releases (tag suffix p / PRO name).
-    OBD and USB devices share the standard releases: a release like
-    v4.13 carries both an OBD and a USB .bin, so their eligibility is
-    decided by the assets, falling back to the tag/name stream when the
-    release lists none. Offering a device a release with no installable
-    asset would surface a permanently uninstallable update.
-    """
-    if stream == STREAM_PRO:
-        return release_stream(release) == STREAM_PRO
-    if release_stream(release) == STREAM_PRO:
+    """True when the release carries an asset for the device's build."""
+    if not stream:
         return False
     assets = release.get("assets")
-    if isinstance(assets, list) and assets:
-        return _has_bin_asset(assets, stream)
-    return release_stream(release) == stream
+    if not isinstance(assets, list):
+        return False
+    return any(firmware_asset_stream(asset) == stream for asset in assets)
 
 
 class GitHubReleasesCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Coordinator to fetch GitHub releases."""
 
-    def __init__(self, hass: HomeAssistant, stream: str = STREAM_OBD) -> None:
+    def __init__(self, hass: HomeAssistant, stream: str = STREAM_UNKNOWN) -> None:
         """Initialize the coordinator.
 
         Args:
             hass: Home Assistant instance.
-            stream: The device's firmware stream ("pro", "usb", or "obd").
+            stream: The device's firmware build ("eb-fd", "obd", or unknown).
 
         """
         super().__init__(
@@ -181,13 +124,19 @@ class GitHubReleasesCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Return the latest installable release for this device's stream."""
         releases = await _get_shared_fetch(self.hass).async_get(self.hass)
 
-        # Fork: the preconditioning firmware ships every build as a GitHub
-        # prerelease, so filtering them out would leave nothing. Releases come
-        # back newest-first, and both hardware variants ship as assets on the
-        # same release, so there is no per-stream filtering to do either.
-        candidates = [r for r in releases if isinstance(r, dict)]
+        # Preconditioning builds ship as prereleases, so they are not
+        # filtered by prerelease flag. Releases come back newest-first.
+        candidates = [
+            r
+            for r in releases
+            if isinstance(r, dict)
+            and not r.get("draft")
+            and release_matches_stream(r, self._stream)
+        ]
         if not candidates:
-            _LOGGER.warning("No releases found")
+            _LOGGER.warning(
+                "No releases with firmware for stream %s", self._stream or "unknown",
+            )
             return {}
 
         latest = candidates[0]
