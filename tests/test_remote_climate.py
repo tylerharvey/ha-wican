@@ -13,10 +13,10 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 from unittest.mock import patch
 
-from homeassistant.const import CONF_WEBHOOK_ID
+from homeassistant.const import CONF_WEBHOOK_ID, Platform
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 import voluptuous as vol
@@ -27,11 +27,15 @@ from custom_components.wican_eb.const import (
     CONF_POST_INTERVAL,
     CONF_REMOTE_PIN,
     DOMAIN,
+    REMOTE_COMMAND_CHARGE_START,
+    REMOTE_COMMAND_CHARGE_STOP,
     REMOTE_COMMAND_LOCK,
     REMOTE_COMMAND_START,
     REMOTE_COMMAND_STOP,
     REMOTE_COMMAND_UNLOCK,
     REMOTE_SETPOINT_DEFAULT_C,
+    SERVICE_REMOTE_CHARGE_START,
+    SERVICE_REMOTE_CHARGE_STOP,
     SERVICE_REMOTE_CLIMATE_START,
     SERVICE_REMOTE_CLIMATE_STOP,
     SERVICE_REMOTE_LOCK,
@@ -41,6 +45,7 @@ from custom_components.wican_eb.const import (
 from custom_components.wican_eb.coordinator import MeatPiDataUpdateCoordinator
 from custom_components.wican_eb.remote_climate import (
     climate_options_mask,
+    climate_seat_query,
     remote_command_params,
 )
 from tests.device_sim import MeatPiDeviceSimulator
@@ -121,6 +126,8 @@ def test_command_params_and_options() -> None:
         REMOTE_COMMAND_STOP,
         REMOTE_COMMAND_LOCK,
         REMOTE_COMMAND_UNLOCK,
+        REMOTE_COMMAND_CHARGE_START,
+        REMOTE_COMMAND_CHARGE_STOP,
     ):
         assert remote_command_params(
             command, temperature=99, options=0xFFFF,
@@ -133,6 +140,43 @@ def test_command_params_and_options() -> None:
         remote_command_params(REMOTE_COMMAND_START, options=-1)
     with pytest.raises(ValueError, match="Unknown remote climate option"):
         climate_options_mask(["sunroof"])
+
+
+def test_seat_query_encoding() -> None:
+    """The four seat levels follow driver, passenger, rear_left, rear_right."""
+    assert climate_seat_query(None) is None
+    assert climate_seat_query({}) is None
+    assert climate_seat_query({"driver": "no_change"}) is None
+    assert climate_seat_query(
+        {"driver": "low_heat", "passenger": "high_heat"},
+    ) == "6,8,0,0"
+    assert climate_seat_query(
+        {
+            "driver": "medium_heat",
+            "passenger": "off",
+            "rear_left": "low_heat",
+            "rear_right": "high_heat",
+        },
+    ) == "7,2,6,8"
+    assert remote_command_params(
+        REMOTE_COMMAND_START, seats="6,8,0,0",
+    ) == {"c": "0", "t": "22.0", "s": "6,8,0,0"}
+    for command in (
+        REMOTE_COMMAND_STOP,
+        REMOTE_COMMAND_LOCK,
+        REMOTE_COMMAND_UNLOCK,
+        REMOTE_COMMAND_CHARGE_START,
+        REMOTE_COMMAND_CHARGE_STOP,
+    ):
+        with pytest.raises(ValueError, match="Seat levels are only valid for a start"):
+            remote_command_params(command, seats="6,8,0,0")
+        assert remote_command_params(command) == {"c": str(command)}
+    with pytest.raises(ValueError, match="Rear seats do not support medium heat"):
+        climate_seat_query({"rear_left": "medium_heat"})
+    with pytest.raises(ValueError, match="Unknown remote seat level"):
+        climate_seat_query({"driver": "medium_vent"})
+    with pytest.raises(ValueError, match="Unknown remote climate seat"):
+        climate_seat_query({"middle": "off"})
 
 
 async def test_start_sends_setpoint_options_and_pin(
@@ -181,6 +225,8 @@ async def test_every_command_index_and_the_defaults(
         (SERVICE_REMOTE_CLIMATE_STOP, {"c": "1"}),
         (SERVICE_REMOTE_LOCK, {"c": "2"}),
         (SERVICE_REMOTE_UNLOCK, {"c": "3"}),
+        (SERVICE_REMOTE_CHARGE_START, {"c": "4"}),
+        (SERVICE_REMOTE_CHARGE_STOP, {"c": "5"}),
     )
     for service, query in expected:
         await hass.services.async_call(
@@ -237,6 +283,7 @@ async def test_missing_pin_sends_nothing(
             "Remote command already running or a CAN bus is disabled",
             "remote_command_failed",
         ),
+        (400, "Invalid seat selection", "remote_seat_selection"),
         (429, "Too many attempts; try again in 42 s", "remote_command_locked_out"),
     ],
 )
@@ -313,6 +360,17 @@ async def test_remote_status_keys_reach_the_coordinator() -> None:
         "climate_ican_heartbeat",
         "remote_climate_status",
         "pin_configured",
+        "remote_charge_active",
+        "climate_state_valid",
+        "climate_on",
+        "climate_fan_valid",
+        "climate_fan_level",
+        "climate_setpoint_valid",
+        "climate_setpoint_c",
+        "climate_auto_valid",
+        "climate_auto_on",
+        "driver_seat_valid",
+        "driver_seat_level",
     ):
         assert key in STATUS_POLL_ALLOWED_KEYS
 
@@ -362,12 +420,124 @@ async def test_buttons_and_sensors_appear_with_remote_status(
     )
 
 
-async def test_start_button_uses_the_default_setpoint(
+async def test_new_remote_commands_and_status_entities(
     hass: HomeAssistant,
     hass_client: Any,
     aioclient_mock: Any,
 ) -> None:
-    """The button sends the start with 22 C and no options."""
+    """Charge buttons, seat selectors and cabin/charge status appear together."""
+    sim = await _device(hass, hass_client, aioclient_mock)
+    coordinator = sim.entry.runtime_data.coordinator
+    status = {
+        "remote_climate_active": False,
+        "remote_charge_active": True,
+        "climate_state_valid": True,
+        "climate_on": True,
+        "climate_fan_valid": True,
+        "climate_fan_level": 7,
+        "climate_setpoint_valid": True,
+        "climate_setpoint_c": 21.5,
+        "climate_auto_valid": True,
+        "climate_auto_on": True,
+        "steering_wheel_heat_valid": True,
+        "steering_wheel_heat_on": True,
+        "trunk_valid": True,
+        "trunk_open": False,
+        "hood_open": False,
+        "charge_port_valid": True,
+        "charge_port_open": True,
+        "plugged_in": True,
+        "driver_seat_valid": True,
+        "driver_seat_level": "low heat",
+        "driver_seat_raw": 6,
+        "driver_seat_age_ms": 10,
+    }
+    with patch.object(
+        MeatPiDataUpdateCoordinator,
+        "_async_fetch_status",
+        return_value=status,
+    ):
+        await coordinator.async_refresh()
+        await hass.async_block_till_done()
+
+    assert hass.states.get("button.wican_obd_sim_start_charging") is not None
+    assert hass.states.get("button.wican_obd_sim_stop_charging") is not None
+    assert (
+        hass.states.get("binary_sensor.wican_obd_sim_remote_charging_active").state
+        == "on"
+    )
+    assert hass.states.get("sensor.wican_obd_sim_cabin_fan_level").state == "7"
+    assert hass.states.get("sensor.wican_obd_sim_cabin_setpoint").state == "21.5"
+    assert hass.states.get("sensor.wican_obd_sim_driver_seat_climate").state == "low heat"
+    assert hass.states.get("binary_sensor.wican_obd_sim_cabin_climate_on").state == "on"
+    assert hass.states.get("binary_sensor.wican_obd_sim_plugged_in").state == "on"
+    plugged_in = hass.states.get("binary_sensor.wican_obd_sim_plugged_in")
+    assert plugged_in.attributes["charge_port_valid"] is True
+    assert hass.states.get("binary_sensor.wican_obd_sim_charge_port_open") is None
+
+    registry = er.async_get(hass)
+    entity_id = registry.async_get_entity_id(
+        Platform.SELECT,
+        DOMAIN,
+        f"{sim.entry.entry_id}_remote_seat_driver",
+    )
+    assert entity_id is not None
+    assert hass.states.get(entity_id).state == "no_change"
+    await hass.services.async_call(
+        "select",
+        "select_option",
+        {"entity_id": entity_id, "option": "medium_heat"},
+        blocking=True,
+    )
+    assert hass.states.get(entity_id).state == "medium_heat"
+
+    _mock_command(aioclient_mock, sim, text="ok")
+    await hass.services.async_call(
+        DOMAIN,
+        SERVICE_REMOTE_CLIMATE_START,
+        {"device_id": _device_id(hass, sim.entry.entry_id)},
+        blocking=True,
+        return_response=True,
+    )
+    assert dict(URL(_last_request(aioclient_mock)[1]).query) == {
+        "c": "0", "t": "22.0", "s": "7,0,0,0",
+    }
+
+    await hass.services.async_call(
+        DOMAIN,
+        SERVICE_REMOTE_CLIMATE_START,
+        {
+            "device_id": _device_id(hass, sim.entry.entry_id),
+            "seat_levels": {"driver": "no_change"},
+        },
+        blocking=True,
+        return_response=True,
+    )
+    assert dict(URL(_last_request(aioclient_mock)[1]).query) == {
+        "c": "0", "t": "22.0",
+    }
+
+    await hass.services.async_call(
+        DOMAIN,
+        SERVICE_REMOTE_CLIMATE_START,
+        {
+            "device_id": _device_id(hass, sim.entry.entry_id),
+            "seat_levels": {"driver": "high_heat", "rear_right": "off"},
+        },
+        blocking=True,
+        return_response=True,
+    )
+    assert dict(URL(_last_request(aioclient_mock)[1]).query) == {
+        "c": "0", "t": "22.0", "s": "8,0,0,2",
+    }
+
+
+async def test_start_button_uses_the_default_setpoint_and_seat_levels(
+    hass: HomeAssistant,
+    hass_client: Any,
+    aioclient_mock: Any,
+) -> None:
+    """The button sends the start with 22 C, no options and the stored seats."""
     sim = await _device(hass, hass_client, aioclient_mock)
     _mock_command(aioclient_mock, sim)
     coordinator = sim.entry.runtime_data.coordinator
@@ -379,6 +549,19 @@ async def test_start_button_uses_the_default_setpoint(
         await coordinator.async_refresh()
         await hass.async_block_till_done()
 
+    entity_id = er.async_get(hass).async_get_entity_id(
+        Platform.SELECT,
+        DOMAIN,
+        f"{sim.entry.entry_id}_remote_seat_driver",
+    )
+    assert entity_id is not None
+    await hass.services.async_call(
+        "select",
+        "select_option",
+        {"entity_id": entity_id, "option": "medium_heat"},
+        blocking=True,
+    )
+
     await hass.services.async_call(
         "button",
         "press",
@@ -387,7 +570,7 @@ async def test_start_button_uses_the_default_setpoint(
     )
 
     query = dict(URL(_last_request(aioclient_mock)[1]).query)
-    assert query == {"c": "0", "t": "22.0"}
+    assert query == {"c": "0", "t": "22.0", "s": "7,0,0,0"}
 
 
 def test_remote_pin_rules_match_the_device() -> None:

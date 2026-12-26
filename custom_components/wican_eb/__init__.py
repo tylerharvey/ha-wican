@@ -57,6 +57,7 @@ from .const import (
     ATTR_DURATION,
     ATTR_POLL,
     ATTR_HOURS,
+    ATTR_SEAT_LEVELS,
     ATTR_TEMPERATURE,
     ATTR_WAKE_AFTER,
     COMPONENT_DATA_LOGGER,
@@ -67,14 +68,20 @@ from .const import (
     KEEP_AWAKE_MAX_HOURS,
     MAX_GPX_HOURS,
     REMOTE_CLIMATE_OPTIONS,
+    REMOTE_COMMAND_CHARGE_START,
+    REMOTE_COMMAND_CHARGE_STOP,
     REMOTE_COMMAND_LOCK,
     REMOTE_COMMAND_START,
     REMOTE_COMMAND_STOP,
     REMOTE_COMMAND_UNLOCK,
+    REMOTE_SEAT_FRONT_LEVELS,
+    REMOTE_SEAT_REAR_LEVELS,
     REMOTE_SETPOINT_DEFAULT_C,
     REMOTE_SETPOINT_MAX_C,
     REMOTE_SETPOINT_MIN_C,
     SERVICE_KEEP_AWAKE,
+    SERVICE_REMOTE_CHARGE_START,
+    SERVICE_REMOTE_CHARGE_STOP,
     SERVICE_REMOTE_CLIMATE_START,
     SERVICE_REMOTE_CLIMATE_STOP,
     SERVICE_REMOTE_LOCK,
@@ -171,6 +178,7 @@ from .param_loader import async_update_params_from_github
 from .remote_climate import (
     async_request_remote_command,
     climate_options_mask,
+    start_seat_query,
 )
 from .removed_webhooks import async_get_removed_webhooks, async_release_webhook_at
 from .sleep import KeepAwake, async_request_sleep, says_short_wake
@@ -188,6 +196,7 @@ PLATFORMS: list[Platform] = [
     Platform.SENSOR,
     Platform.BINARY_SENSOR,
     Platform.BUTTON,
+    Platform.SELECT,
     Platform.DEVICE_TRACKER,
     Platform.SWITCH,
     Platform.UPDATE,
@@ -2922,6 +2931,14 @@ REMOTE_CLIMATE_START_SCHEMA = vol.Schema(
         vol.Optional(ATTR_CLIMATE_OPTIONS, default=[]): vol.All(
             cv.ensure_list, [vol.In(REMOTE_CLIMATE_OPTIONS)],
         ),
+        vol.Optional(ATTR_SEAT_LEVELS, default={}): vol.Schema(
+            {
+                vol.Optional("driver"): vol.In(REMOTE_SEAT_FRONT_LEVELS),
+                vol.Optional("passenger"): vol.In(REMOTE_SEAT_FRONT_LEVELS),
+                vol.Optional("rear_left"): vol.In(REMOTE_SEAT_REAR_LEVELS),
+                vol.Optional("rear_right"): vol.In(REMOTE_SEAT_REAR_LEVELS),
+            },
+        ),
     },
 )
 
@@ -3081,6 +3098,7 @@ def _async_setup_remote_climate_services(hass: HomeAssistant) -> None:
             REMOTE_COMMAND_START,
             temperature=call.data[ATTR_TEMPERATURE],
             options=climate_options_mask(call.data[ATTR_CLIMATE_OPTIONS]),
+            seats=start_seat_query(hass, entry, call.data[ATTR_SEAT_LEVELS]),
         )
         return {"message": answer}
 
@@ -3108,6 +3126,22 @@ def _async_setup_remote_climate_services(hass: HomeAssistant) -> None:
             ),
         }
 
+    async def _async_charge_start(call: ServiceCall) -> ServiceResponse:
+        entry = _entry_for_device(hass, call.data["device_id"])
+        return {
+            "message": await async_request_remote_command(
+                hass, entry, REMOTE_COMMAND_CHARGE_START,
+            ),
+        }
+
+    async def _async_charge_stop(call: ServiceCall) -> ServiceResponse:
+        entry = _entry_for_device(hass, call.data["device_id"])
+        return {
+            "message": await async_request_remote_command(
+                hass, entry, REMOTE_COMMAND_CHARGE_STOP,
+            ),
+        }
+
     hass.services.async_register(
         DOMAIN,
         SERVICE_REMOTE_CLIMATE_START,
@@ -3119,6 +3153,8 @@ def _async_setup_remote_climate_services(hass: HomeAssistant) -> None:
         (SERVICE_REMOTE_CLIMATE_STOP, _async_stop),
         (SERVICE_REMOTE_LOCK, _async_lock),
         (SERVICE_REMOTE_UNLOCK, _async_unlock),
+        (SERVICE_REMOTE_CHARGE_START, _async_charge_start),
+        (SERVICE_REMOTE_CHARGE_STOP, _async_charge_stop),
     ):
         hass.services.async_register(
             DOMAIN,

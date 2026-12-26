@@ -14,7 +14,9 @@ import asyncio
 from typing import TYPE_CHECKING, Any
 
 from aiohttp import ClientError, ServerFingerprintMismatch
+from homeassistant.const import Platform
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from yarl import URL
 
@@ -27,6 +29,9 @@ from .const import (
     REMOTE_COMMAND_PATH,
     REMOTE_COMMAND_START,
     REMOTE_COMMAND_TIMEOUT,
+    REMOTE_SEAT_KEYS,
+    REMOTE_SEAT_LEVELS,
+    REMOTE_SEAT_NO_CHANGE,
     REMOTE_SETPOINT_DEFAULT_C,
     REMOTE_SETPOINT_MAX_C,
     REMOTE_SETPOINT_MIN_C,
@@ -45,6 +50,8 @@ if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
     from homeassistant.core import HomeAssistant
 
+    from . import MeatPiConfigEntry
+
 _ANSWER_MAX_BYTES = 2048
 _OVERSIZED_ANSWER = "Remote command requested"
 
@@ -60,11 +67,65 @@ def climate_options_mask(options: Iterable[str] | None) -> int:
     return mask
 
 
+def climate_seat_query(seats: dict[str, str] | None) -> str | None:
+    """Encode the four named seat levels into the firmware's s= value."""
+    if not seats:
+        return None
+    keys = REMOTE_SEAT_KEYS
+    unknown = set(seats) - set(keys)
+    if unknown:
+        raise ValueError(f"Unknown remote climate seat: {', '.join(sorted(unknown))}")
+    values = [seats.get(key, REMOTE_SEAT_NO_CHANGE) for key in keys]
+    bad = [value for value in values if value not in REMOTE_SEAT_LEVELS]
+    if bad:
+        raise ValueError(f"Unknown remote seat level: {', '.join(bad)}")
+    levels = [REMOTE_SEAT_LEVELS[value] for value in values]
+    rear = levels[2:]
+    if REMOTE_SEAT_LEVELS["medium_heat"] in rear:
+        raise ValueError("Rear seats do not support medium heat")
+    if all(level == 0 for level in levels):
+        return None
+    return ",".join(str(level) for level in levels)
+
+
+def requested_seat_levels(
+    hass: HomeAssistant,
+    entry: MeatPiConfigEntry,
+    overrides: dict[str, str] | None = None,
+) -> dict[str, str]:
+    """Read the stored seat level selectors for the device."""
+    registry = er.async_get(hass)
+    seats: dict[str, str] = {}
+    for key in REMOTE_SEAT_KEYS:
+        entity_id = registry.async_get_entity_id(
+            Platform.SELECT,
+            DOMAIN,
+            f"{entry.entry_id}_remote_seat_{key}",
+        )
+        if entity_id is not None:
+            state = hass.states.get(entity_id)
+            if state is not None and state.state in REMOTE_SEAT_LEVELS:
+                seats[key] = state.state
+    if overrides:
+        seats.update(overrides)
+    return seats
+
+
+def start_seat_query(
+    hass: HomeAssistant,
+    entry: MeatPiConfigEntry,
+    overrides: dict[str, str] | None = None,
+) -> str | None:
+    """The s= query value for a climate start."""
+    return climate_seat_query(requested_seat_levels(hass, entry, overrides))
+
+
 def remote_command_params(
     command: int,
     *,
     temperature: float = REMOTE_SETPOINT_DEFAULT_C,
     options: int = 0,
+    seats: str | None = None,
 ) -> dict[str, str]:
     """The query parameters of one remote command."""
     if command not in REMOTE_COMMAND_LABELS:
@@ -86,6 +147,10 @@ def remote_command_params(
         params["t"] = f"{tenths // 10}.{tenths % 10}"
         if options:
             params["o"] = str(options)
+        if seats is not None:
+            params["s"] = seats
+    elif seats is not None:
+        raise ValueError("Seat levels are only valid for a start command")
     return params
 
 
@@ -108,17 +173,26 @@ def _device_error(
             entry,
             MeatPiApiAuthError(message or "HTTP 401"),
         )
+    if status in (400, 409) and "invalid seat selection" in lowered:
+        return HomeAssistantError(
+            translation_domain=DOMAIN,
+            translation_key="remote_seat_selection",
+        )
     if status == 409:
         if "set a remote-command pin" in lowered:
-            return HomeAssistantError(
+            error = HomeAssistantError(
                 translation_domain=DOMAIN,
                 translation_key="remote_pin_not_set_on_device",
             )
-        if "independent bus mode" in lowered:
-            return HomeAssistantError(
+        elif "independent bus mode" in lowered:
+            error = HomeAssistantError(
                 translation_domain=DOMAIN,
                 translation_key="remote_bus_mode",
             )
+        else:
+            error = None
+        if error is not None:
+            return error
     if status == 429:
         return HomeAssistantError(
             translation_domain=DOMAIN,
@@ -139,6 +213,7 @@ async def async_request_remote_command(
     *,
     temperature: float = REMOTE_SETPOINT_DEFAULT_C,
     options: int = 0,
+    seats: str | None = None,
 ) -> str:
     """Send one remote command to the device and return its answer."""
     pin = entry.options.get(CONF_REMOTE_PIN)
@@ -152,6 +227,7 @@ async def async_request_remote_command(
         command,
         temperature=temperature,
         options=options,
+        seats=seats,
     )
     session = async_get_clientsession(hass)
     coordinator = entry.runtime_data.coordinator

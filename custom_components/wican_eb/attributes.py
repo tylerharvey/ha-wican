@@ -100,6 +100,93 @@ SENSOR_DESCRIPTIONS: tuple[MeatPiSensorEntityDescription, ...] = (
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     MeatPiSensorEntityDescription(
+        # Cabin state decoded from the DATC broadcasts by preconditioning
+        # firmware: climate_on, fan level, auto mode and setpoint.
+        key="climate_fan_level",
+        translation_key="climate_fan_level",
+        extra_attributes=["climate_fan_valid"],
+    ),
+    MeatPiSensorEntityDescription(
+        key="climate_setpoint_c",
+        translation_key="climate_setpoint_c",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement="°C",
+        suggested_display_precision=1,
+        extra_attributes=["climate_setpoint_valid"],
+    ),
+    MeatPiSensorEntityDescription(
+        # Seat heater/ventilation level reported by the four seat frames.
+        key="driver_seat_level",
+        translation_key="driver_seat_level",
+        device_class=SensorDeviceClass.ENUM,
+        options=[
+            "off",
+            "low heat",
+            "medium heat",
+            "high heat",
+            "low vent",
+            "medium vent",
+            "high vent",
+            "unknown",
+        ],
+        extra_attributes=["driver_seat_valid", "driver_seat_raw", "driver_seat_age_ms"],
+    ),
+    MeatPiSensorEntityDescription(
+        key="passenger_seat_level",
+        translation_key="passenger_seat_level",
+        device_class=SensorDeviceClass.ENUM,
+        options=[
+            "off",
+            "low heat",
+            "medium heat",
+            "high heat",
+            "low vent",
+            "medium vent",
+            "high vent",
+            "unknown",
+        ],
+        extra_attributes=[
+            "passenger_seat_valid", "passenger_seat_raw", "passenger_seat_age_ms",
+        ],
+    ),
+    MeatPiSensorEntityDescription(
+        key="rear_left_seat_level",
+        translation_key="rear_left_seat_level",
+        device_class=SensorDeviceClass.ENUM,
+        options=[
+            "off",
+            "low heat",
+            "medium heat",
+            "high heat",
+            "low vent",
+            "medium vent",
+            "high vent",
+            "unknown",
+        ],
+        extra_attributes=[
+            "rear_left_seat_valid", "rear_left_seat_raw", "rear_left_seat_age_ms",
+        ],
+    ),
+    MeatPiSensorEntityDescription(
+        key="rear_right_seat_level",
+        translation_key="rear_right_seat_level",
+        device_class=SensorDeviceClass.ENUM,
+        options=[
+            "off",
+            "low heat",
+            "medium heat",
+            "high heat",
+            "low vent",
+            "medium vent",
+            "high vent",
+            "unknown",
+        ],
+        extra_attributes=[
+            "rear_right_seat_valid", "rear_right_seat_raw", "rear_right_seat_age_ms",
+        ],
+    ),
+    MeatPiSensorEntityDescription(
         key="wifi_mode",
         translation_key="wifi_mode",
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -158,6 +245,52 @@ BINARY_SENSOR_DESCRIPTIONS: tuple[MeatPiBinarySensorEntityDescription, ...] = (
         requires_obd=True,
     ),
     MeatPiBinarySensorEntityDescription(
+        # A remote charge start is holding the charging session open.
+        key="remote_charge_active",
+        translation_key="remote_charge_active",
+        device_class=BinarySensorDeviceClass.RUNNING,
+        requires_obd=True,
+    ),
+    MeatPiBinarySensorEntityDescription(
+        # Cabin climate on/off from the DATC broadcasts.
+        key="climate_on",
+        translation_key="climate_on",
+        requires_obd=True,
+        extra_attributes=["climate_state_valid"],
+    ),
+    MeatPiBinarySensorEntityDescription(
+        # Automatic blower mode running (0x42A DATC_MltAutoBlrTxt).
+        key="climate_auto_on",
+        translation_key="climate_auto_on",
+        requires_obd=True,
+        extra_attributes=["climate_auto_valid"],
+    ),
+    MeatPiBinarySensorEntityDescription(
+        key="steering_wheel_heat_on",
+        translation_key="steering_wheel_heat_on",
+        requires_obd=True,
+        extra_attributes=["steering_wheel_heat_valid"],
+    ),
+    MeatPiBinarySensorEntityDescription(
+        key="trunk_open",
+        translation_key="trunk_open",
+        device_class=BinarySensorDeviceClass.OPENING,
+        requires_obd=True,
+        extra_attributes=["trunk_valid"],
+    ),
+    MeatPiBinarySensorEntityDescription(
+        key="hood_open",
+        translation_key="hood_open",
+        device_class=BinarySensorDeviceClass.OPENING,
+        requires_obd=True,
+    ),
+    MeatPiBinarySensorEntityDescription(
+        key="plugged_in",
+        translation_key="plugged_in",
+        requires_obd=True,
+        extra_attributes=["charge_port_valid"],
+    ),
+    MeatPiBinarySensorEntityDescription(
         # The device heard the car's I-CAN heartbeat: climate start/stop need
         # it, and the requirement is independent bus mode.
         key="climate_ican_heartbeat",
@@ -198,4 +331,3 @@ def get_sensor_attributes(entity_description: Any, data: dict[str, Any]) -> dict
         if status.get(attr_key) is not None:
             attrs[attr_key] = status[attr_key]
     return attrs
-

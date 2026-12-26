@@ -78,6 +78,84 @@ remote_climate_start:
               value: rear_defrost
             - label: Steering-wheel heat
               value: steering_wheel_heat
+    seat_levels:
+      required: false
+      default: {}
+      selector:
+        object:
+          fields:
+            driver:
+              label: Driver seat
+              selector:
+                select:
+                  options:
+                    - label: No change
+                      value: no_change
+                    - label: "Off"
+                      value: "off"
+                    - label: Low heat
+                      value: low_heat
+                    - label: Medium heat
+                      value: medium_heat
+                    - label: High heat
+                      value: high_heat
+            passenger:
+              label: Passenger seat
+              selector:
+                select:
+                  options:
+                    - label: No change
+                      value: no_change
+                    - label: "Off"
+                      value: "off"
+                    - label: Low heat
+                      value: low_heat
+                    - label: Medium heat
+                      value: medium_heat
+                    - label: High heat
+                      value: high_heat
+            rear_left:
+              label: Rear left seat
+              selector:
+                select:
+                  options:
+                    - label: No change
+                      value: no_change
+                    - label: "Off"
+                      value: "off"
+                    - label: Low heat
+                      value: low_heat
+                    - label: High heat
+                      value: high_heat
+            rear_right:
+              label: Rear right seat
+              selector:
+                select:
+                  options:
+                    - label: No change
+                      value: no_change
+                    - label: "Off"
+                      value: "off"
+                    - label: Low heat
+                      value: low_heat
+                    - label: High heat
+                      value: high_heat
+
+remote_charge_start:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: wican_eb
+
+remote_charge_stop:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: wican_eb
 
 remote_climate_stop:
   fields:

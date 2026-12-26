@@ -191,6 +191,64 @@
       },
       "remote_climate_status": {
         "name": "Remote climate status"
+      },
+      "climate_fan_level": {
+        "name": "Cabin fan level"
+      },
+      "climate_setpoint_c": {
+        "name": "Cabin setpoint"
+      },
+      "driver_seat_level": {
+        "name": "Driver seat climate",
+        "state": {
+          "off": "Off",
+          "low heat": "Low heat",
+          "medium heat": "Medium heat",
+          "high heat": "High heat",
+          "low vent": "Low vent",
+          "medium vent": "Medium vent",
+          "high vent": "High vent",
+          "unknown": "Unknown"
+        }
+      },
+      "passenger_seat_level": {
+        "name": "Passenger seat climate",
+        "state": {
+          "off": "Off",
+          "low heat": "Low heat",
+          "medium heat": "Medium heat",
+          "high heat": "High heat",
+          "low vent": "Low vent",
+          "medium vent": "Medium vent",
+          "high vent": "High vent",
+          "unknown": "Unknown"
+        }
+      },
+      "rear_left_seat_level": {
+        "name": "Rear left seat climate",
+        "state": {
+          "off": "Off",
+          "low heat": "Low heat",
+          "medium heat": "Medium heat",
+          "high heat": "High heat",
+          "low vent": "Low vent",
+          "medium vent": "Medium vent",
+          "high vent": "High vent",
+          "unknown": "Unknown"
+        }
+      },
+      "rear_right_seat_level": {
+        "name": "Rear right seat climate",
+        "state": {
+          "off": "Off",
+          "low heat": "Low heat",
+          "medium heat": "Medium heat",
+          "high heat": "High heat",
+          "low vent": "Low vent",
+          "medium vent": "Medium vent",
+          "high vent": "High vent",
+          "unknown": "Unknown"
+        }
       }
     },
     "binary_sensor": {
@@ -231,6 +289,27 @@
       },
       "pin_configured": {
         "name": "Remote command PIN set"
+      },
+      "remote_charge_active": {
+        "name": "Remote charging active"
+      },
+      "climate_on": {
+        "name": "Cabin climate on"
+      },
+      "climate_auto_on": {
+        "name": "Cabin auto blower"
+      },
+      "steering_wheel_heat_on": {
+        "name": "Steering-wheel heat on"
+      },
+      "trunk_open": {
+        "name": "Trunk open"
+      },
+      "hood_open": {
+        "name": "Hood open"
+      },
+      "plugged_in": {
+        "name": "Plugged in"
       }
     },
     "button": {
@@ -260,6 +339,12 @@
       },
       "remote_unlock": {
         "name": "Unlock doors"
+      },
+      "remote_charge_start": {
+        "name": "Start charging"
+      },
+      "remote_charge_stop": {
+        "name": "Stop charging"
       }
     },
     "switch": {
@@ -283,6 +368,46 @@
     "update": {
       "firmware": {
         "name": "Firmware"
+      }
+    },
+    "select": {
+      "remote_seat_driver": {
+        "name": "Remote start driver seat level",
+        "state": {
+          "no_change": "No change",
+          "off": "Off",
+          "low_heat": "Low heat",
+          "medium_heat": "Medium heat",
+          "high_heat": "High heat"
+        }
+      },
+      "remote_seat_passenger": {
+        "name": "Remote start passenger seat level",
+        "state": {
+          "no_change": "No change",
+          "off": "Off",
+          "low_heat": "Low heat",
+          "medium_heat": "Medium heat",
+          "high_heat": "High heat"
+        }
+      },
+      "remote_seat_rear_left": {
+        "name": "Remote start rear left seat level",
+        "state": {
+          "no_change": "No change",
+          "off": "Off",
+          "low_heat": "Low heat",
+          "high_heat": "High heat"
+        }
+      },
+      "remote_seat_rear_right": {
+        "name": "Remote start rear right seat level",
+        "state": {
+          "no_change": "No change",
+          "off": "Off",
+          "low_heat": "Low heat",
+          "high_heat": "High heat"
+        }
       }
     }
   },
@@ -394,6 +519,9 @@
     },
     "remote_command_unreachable": {
       "message": "Cannot reach the device to send the remote command: {error}"
+    },
+    "remote_seat_selection": {
+      "message": "The device refused the seat selection. Check the levels sent with the remote climate start."
     }
   },
   "services": {
@@ -458,6 +586,10 @@
         "options": {
           "name": "Climate options",
           "description": "Optional defrost and steering-wheel heat to include in the start."
+        },
+        "seat_levels": {
+          "name": "Seat level overrides",
+          "description": "Optional seat levels for this start only: driver, passenger, rear_left, rear_right. Values: no_change, off, low_heat, medium_heat (front only), high_heat. The seat level selectors provide the defaults; set a seat to no_change to ignore its selector for this start."
         }
       }
     },
@@ -484,6 +616,26 @@
     "remote_unlock": {
       "name": "Remote unlock",
       "description": "Tells the device to replay its remote door unlock sequence. Needs the remote-command PIN.",
+      "fields": {
+        "device_id": {
+          "name": "Device",
+          "description": "The MeatPi device to send the command to."
+        }
+      }
+    },
+    "remote_charge_start": {
+      "name": "Start remote charging",
+      "description": "Tells the device to replay its remote charge start sequence. Needs the remote-command PIN.",
+      "fields": {
+        "device_id": {
+          "name": "Device",
+          "description": "The MeatPi device to send the command to."
+        }
+      }
+    },
+    "remote_charge_stop": {
+      "name": "Stop remote charging",
+      "description": "Tells the device to replay its remote charge stop sequence. Needs the remote-command PIN.",
       "fields": {
         "device_id": {
           "name": "Device",

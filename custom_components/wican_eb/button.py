@@ -23,8 +23,12 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from .catalog import async_refresh_device_catalog
 from .const import (
     DOMAIN,
+    REMOTE_CHARGE_START_KEY,
+    REMOTE_CHARGE_STOP_KEY,
     REMOTE_CLIMATE_START_KEY,
     REMOTE_CLIMATE_STOP_KEY,
+    REMOTE_COMMAND_CHARGE_START,
+    REMOTE_COMMAND_CHARGE_STOP,
     REMOTE_COMMAND_LOCK,
     REMOTE_COMMAND_START,
     REMOTE_COMMAND_STOP,
@@ -40,7 +44,7 @@ from .entity import MeatPiEntity, async_add_once_reported
 from .exceptions import MeatPiApiConnectionError, MeatPiApiError
 from .helpers import api_command_error
 from .param_loader import async_force_params_refresh
-from .remote_climate import async_request_remote_command
+from .remote_climate import async_request_remote_command, start_seat_query
 from .sleep import async_request_sleep
 
 if TYPE_CHECKING:
@@ -110,7 +114,8 @@ SLEEP_NOW_DESCRIPTION = ButtonEntityDescription(
 # remote_climate_active in /check_status once its remote-command route exists,
 # so these appear at the device's first status poll. The climate start button
 # uses the device's default setpoint (22.0 C, no options); the
-# remote_climate_start action takes a temperature and defrost/wheel options.
+# remote_climate_start action takes a temperature, defrost/wheel options and
+# seat levels. Charge start stays open until charge stop arrives.
 REMOTE_COMMAND_BUTTONS: tuple[
     tuple[ButtonEntityDescription, int],
     ...,
@@ -142,6 +147,20 @@ REMOTE_COMMAND_BUTTONS: tuple[
             translation_key=REMOTE_UNLOCK_KEY,
         ),
         REMOTE_COMMAND_UNLOCK,
+    ),
+    (
+        ButtonEntityDescription(
+            key=REMOTE_CHARGE_START_KEY,
+            translation_key=REMOTE_CHARGE_START_KEY,
+        ),
+        REMOTE_COMMAND_CHARGE_START,
+    ),
+    (
+        ButtonEntityDescription(
+            key=REMOTE_CHARGE_STOP_KEY,
+            translation_key=REMOTE_CHARGE_STOP_KEY,
+        ),
+        REMOTE_COMMAND_CHARGE_STOP,
     ),
 )
 
@@ -382,11 +401,17 @@ class MeatPiRemoteCommandButton(MeatPiEntity, ButtonEntity):
 
     async def async_press(self) -> None:
         """Send this button's remote command."""
+        seats = (
+            start_seat_query(self.hass, self.config_entry)
+            if self._command == REMOTE_COMMAND_START
+            else None
+        )
         await async_request_remote_command(
             self.hass,
             self.config_entry,
             self._command,
             temperature=REMOTE_SETPOINT_DEFAULT_C,
+            seats=seats,
         )
 
 

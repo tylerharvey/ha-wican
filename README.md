@@ -28,14 +28,22 @@ and keeps the changes below on top of it.
   - 12V battery voltage, shown as a primary sensor rather than a diagnostic one
   - Remote climate status, whether a remote command is running, whether the I-CAN
     climate heartbeat was heard, and whether the device's remote-command PIN is set
-- **Remote climate commands.** The actions `remote_climate_start` (temperature and
-  optional front defrost, rear/side defrost and steering-wheel heat), `remote_climate_stop`,
-  `remote_lock` and `remote_unlock` replay the preconditioning firmware's own sequences.
-  Enter the device's remote-command PIN (set on the device under Settings) in the
-  integration options; it is sent in the `X-Remote-Pin` header and redacted from
-  diagnostics. Start and stop need Independent bus mode on the device. The same
-  commands are buttons, added when the device reports remote-command support; the
-  Start climate button uses 22.0 C with no extra options.
+  - Cabin climate state, fan level, auto blower, setpoint, seat heater/ventilation
+    levels, steering-wheel heat, trunk/hood/charge-port status, plug-in state and
+    remote charging state from the preconditioning firmware's status poll
+- **Remote climate and charge commands.** The actions `remote_climate_start` (temperature,
+  optional front defrost, rear/side defrost, steering-wheel heat and seat levels),
+  `remote_climate_stop`, `remote_lock`, `remote_unlock`, `remote_charge_start` and
+  `remote_charge_stop` replay the preconditioning firmware's own sequences. Seat levels
+  for driver, passenger, rear left and rear right can be set with the four seat-level
+  selectors (no change, off, low/medium/high heat for front seats, off/low/high heat
+  for rear seats) or overridden per call with `seat_levels`. Enter the device's
+  remote-command PIN (set on the device under Settings) in the integration options; it
+  is sent in the `X-Remote-Pin` header and redacted from diagnostics. The climate
+  commands and charge start/stop need Independent bus mode on the device. The same
+  commands are buttons, added when the device reports remote-command support; the Start
+  climate button uses 22.0 C, no defrost or steering-wheel heat options, and the stored
+  seat levels.
 - **Firmware updates come from the preconditioning releases.** The update entity tracks
   [L1Z3/wicant-i-precondition](https://github.com/L1Z3/wicant-i-precondition/releases),
   prereleases included, instead of stock meatPi firmware, which would remove

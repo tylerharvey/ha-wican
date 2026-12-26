@@ -87,6 +87,12 @@
       },
       "remote_unlock": {
         "default": "mdi:car-door-lock-open"
+      },
+      "remote_charge_start": {
+        "default": "mdi:ev-station"
+      },
+      "remote_charge_stop": {
+        "default": "mdi:ev-plug-type2"
       }
     },
     "switch": {
@@ -116,6 +122,12 @@
     },
     "remote_unlock": {
       "service": "mdi:car-door-lock-open"
+    },
+    "remote_charge_start": {
+      "service": "mdi:ev-station"
+    },
+    "remote_charge_stop": {
+      "service": "mdi:ev-plug-type2"
     }
   }
 }

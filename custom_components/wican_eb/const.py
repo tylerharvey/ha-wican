@@ -299,10 +299,11 @@ ATTR_WAKE_AFTER = "wake_after"
 ATTR_DURATION = "duration"
 ATTR_POLL = "poll"  # keep_awake: the car stays polled meanwhile (on unless said)
 
-# Remote climate commands (preconditioning firmware). The firmware replays its
-# head-unit sequences on demand and takes the command index, setpoint and
-# option bitmask in the query of POST /precondition_climate_start. Every
-# command needs the remote PIN set on the device in the X-Remote-Pin header.
+# Remote climate and charge commands (preconditioning firmware). The firmware
+# replays its head-unit sequences on demand and takes the command index,
+# setpoint, option bitmask and optional seat levels in the query of POST
+# /precondition_climate_start. Every command needs the remote PIN set on the
+# device in the X-Remote-Pin header.
 CONF_REMOTE_PIN = "remote_pin"
 REMOTE_PIN_MIN_LENGTH = 6
 REMOTE_PIN_MAX_LENGTH = 32
@@ -312,11 +313,15 @@ REMOTE_COMMAND_START = 0
 REMOTE_COMMAND_STOP = 1
 REMOTE_COMMAND_LOCK = 2
 REMOTE_COMMAND_UNLOCK = 3
+REMOTE_COMMAND_CHARGE_START = 4
+REMOTE_COMMAND_CHARGE_STOP = 5
 REMOTE_COMMAND_LABELS = {
     REMOTE_COMMAND_START: "start",
     REMOTE_COMMAND_STOP: "stop",
     REMOTE_COMMAND_LOCK: "lock",
     REMOTE_COMMAND_UNLOCK: "unlock",
+    REMOTE_COMMAND_CHARGE_START: "charge_start",
+    REMOTE_COMMAND_CHARGE_STOP: "charge_stop",
 }
 REMOTE_SETPOINT_MIN_C = 14.0
 REMOTE_SETPOINT_MAX_C = 32.0
@@ -328,16 +333,44 @@ REMOTE_CLIMATE_OPTION_BITS = {
 }
 REMOTE_CLIMATE_OPTION_MASK = sum(REMOTE_CLIMATE_OPTION_BITS.values())
 REMOTE_CLIMATE_OPTIONS = tuple(REMOTE_CLIMATE_OPTION_BITS)
+# Firmware seat levels for the s= query parameter (start only). Each value is
+# emitted for all four seats in order: driver, passenger, rear_left, rear_right.
+# Rear seats have no medium heat level.
+REMOTE_SEAT_NO_CHANGE = "no_change"
+REMOTE_SEAT_OFF = "off"
+REMOTE_SEAT_LOW_HEAT = "low_heat"
+REMOTE_SEAT_MEDIUM_HEAT = "medium_heat"
+REMOTE_SEAT_HIGH_HEAT = "high_heat"
+REMOTE_SEAT_LEVELS = {
+    REMOTE_SEAT_NO_CHANGE: 0,
+    REMOTE_SEAT_OFF: 2,
+    REMOTE_SEAT_LOW_HEAT: 6,
+    REMOTE_SEAT_MEDIUM_HEAT: 7,
+    REMOTE_SEAT_HIGH_HEAT: 8,
+}
+REMOTE_SEAT_FRONT_LEVELS = tuple(REMOTE_SEAT_LEVELS)
+REMOTE_SEAT_REAR_LEVELS = (
+    REMOTE_SEAT_NO_CHANGE,
+    REMOTE_SEAT_OFF,
+    REMOTE_SEAT_LOW_HEAT,
+    REMOTE_SEAT_HIGH_HEAT,
+)
+REMOTE_SEAT_KEYS = ("driver", "passenger", "rear_left", "rear_right")
+ATTR_SEAT_LEVELS = "seat_levels"
 SERVICE_REMOTE_CLIMATE_START = "remote_climate_start"
 SERVICE_REMOTE_CLIMATE_STOP = "remote_climate_stop"
 SERVICE_REMOTE_LOCK = "remote_lock"
 SERVICE_REMOTE_UNLOCK = "remote_unlock"
+SERVICE_REMOTE_CHARGE_START = "remote_charge_start"
+SERVICE_REMOTE_CHARGE_STOP = "remote_charge_stop"
 ATTR_TEMPERATURE = "temperature"
 ATTR_CLIMATE_OPTIONS = "options"
 REMOTE_CLIMATE_START_KEY = "remote_climate_start"
 REMOTE_CLIMATE_STOP_KEY = "remote_climate_stop"
 REMOTE_LOCK_KEY = "remote_lock"
 REMOTE_UNLOCK_KEY = "remote_unlock"
+REMOTE_CHARGE_START_KEY = "remote_charge_start"
+REMOTE_CHARGE_STOP_KEY = "remote_charge_stop"
 # The push's status keys about sleep.
 STATUS_SLEEP_STATE = "sleep_state"
 STATUS_SLEEP_CAUSE = "sleep_cause"
@@ -502,7 +535,20 @@ STATUS_POLL_ALLOWED_KEYS = frozenset(
         "can_ready_state", "egmp_car_model_detected",
         "precondition_requested", "precondition_active", "precondition_starting",
         "remote_climate_active", "climate_ican_heartbeat",
-        "remote_climate_status", "pin_configured",
+        "remote_climate_status", "remote_charge_active", "pin_configured",
+        "climate_state_valid", "climate_on", "climate_fan_valid",
+        "climate_fan_level", "climate_setpoint_valid", "climate_setpoint_c",
+        "climate_auto_valid", "climate_auto_on",
+        "seat_status_valid", "steering_wheel_heat_valid",
+        "steering_wheel_heat_on", "trunk_valid", "trunk_open",
+        "charge_port_valid", "plugged_in", "hood_open",
+        "driver_seat_valid", "driver_seat_level", "driver_seat_raw",
+        "driver_seat_age_ms", "passenger_seat_valid", "passenger_seat_level",
+        "passenger_seat_raw", "passenger_seat_age_ms",
+        "rear_left_seat_valid", "rear_left_seat_level", "rear_left_seat_raw",
+        "rear_left_seat_age_ms", "rear_right_seat_valid",
+        "rear_right_seat_level", "rear_right_seat_raw",
+        "rear_right_seat_age_ms",
         "uptime", "uptime_sec",
         "ecu_status", "obd_chip_status", "ble_status", "ble_power",
         # CAN / device config
