@@ -6,7 +6,7 @@
 
 set -euo pipefail
 
-tag="${1:-v3.0.0.3-alpha}"
+tag="${1:-v3.0.0.4-alpha}"
 repo="${2:-${GITHUB_REPOSITORY:-tylerharvey/ha-wican}}"
 title="WiCAN EB ${tag} alpha"
 
